@@ -21,8 +21,6 @@ export function openFor(id) {
   Object.assign(state, { who: id || '', group: '', search: '', selected: new Set(keys) });
 }
 
-export const back = () => state.who;
-
 let own = null; // chiavi dei poteri del personaggio scelto
 
 function visible() {
@@ -42,7 +40,6 @@ export function view() {
   const n = state.selected.size;
   const opt = (value, text, current) => `<option value="${esc(value)}" ${value === current ? 'selected' : ''}>${esc(text)}</option>`;
   return `
-  <header class="top"><button type="button" class="link" data-act="powers-close">‹ Indietro</button><strong>Schede dei poteri</strong><span></span></header>
   <section class="panel">
     <label class="field">Personaggio
       <select data-bind="powers.who">${opt('', 'Nessuno: tutto il catalogo', state.who)}${list.map((c) => opt(c.id, displayName(c), state.who)).join('')}</select></label>

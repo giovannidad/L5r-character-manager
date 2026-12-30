@@ -3,16 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Guida – Samurai L5A</title>
+  <title>Guida – L5R Character Manager</title>
   <meta name="theme-color" content="#7a1f1f">
   <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <header class="bar">
+    <div class="bar-in">
+      <button type="button" onclick="history.back()" aria-label="Indietro">‹</button>
+      <button type="button" onclick="history.forward()" aria-label="Avanti">›</button>
+      <strong class="bar-title">Guida</strong>
+      <a href="./" aria-label="Torna all’app">⌂</a>
+    </div>
+  </header>
   <main id="app" class="guide">
-    <p><a href="./">‹ Torna all’app</a></p>
-    <h1>Guida</h1>
 
     <section class="panel">
       <h2>Installare l’app</h2>
@@ -22,6 +28,11 @@
         <li><b>Computer:</b> in Chrome o Edge usa l’icona di installazione nella barra degli indirizzi.</li>
       </ul>
       <p>Dopo il primo avvio funziona anche senza rete. A ogni apertura cerca la versione nuova e, se c’è, si aggiorna da sola.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Muoversi nell’app</h2>
+      <p>La barra in alto ha <b>‹ indietro</b> e <b>avanti ›</b> (vanno anche i gesti del telefono), l’elenco, i dadi e il menu <b>⋮</b> con i comandi della schermata.</p>
     </section>
 
     <section class="panel">
@@ -37,7 +48,8 @@
     <section class="panel">
       <h2>Tirare i dadi</h2>
       <ul>
-        <li>Scegli un personaggio, l’abilità e l’approccio (anello), oppure “Tiro libero” e decidi quanti dadi.</li>
+        <li>Scegli chi tira, poi con un tocco l’approccio (anello) e l’abilità. Nel “Tiro libero” decidi anche quanti dadi.</li>
+        <li>Lancia con il tasto rotondo <b>Tira</b> in basso a destra.</li>
         <li>Tocca i dadi da tenere e premi “Conferma”. “Ritira i scelti” serve per vantaggi, svantaggi e altri effetti.</li>
         <li>Ogni successo esplosivo tenuto aggiunge un dado bonus, che puoi tenere oltre il limite.</li>
         <li>Punto Vuoto, assistenza e condizione Compromesso sono nel riquadro a scomparsa.</li>

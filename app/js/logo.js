@@ -3,7 +3,7 @@
 const COLORS = ['#8f7cc0', '#d96a4a', '#4f97b8', '#7d9e54', '#e9dfc9']; // Vuoto in alto
 const ORDER = [4, 1, 2, 3, 0];
 
-export function logoSvg({ size = 160, title = 'Samurai L5A', disc = true } = {}) {
+export function logoSvg({ size = 160, title = 'L5R Character Manager', disc = true } = {}) {
   const rings = [0, 1, 2, 3, 4].map((i) => {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
     const x = (100 + 33 * Math.cos(a)).toFixed(1);

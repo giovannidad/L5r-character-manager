@@ -35,7 +35,7 @@ export async function runSplash() {
   const el = document.getElementById('splash');
   if (!el) return;
   el.innerHTML = `${logoSvg({ size: 190 })}
-    <h1>Samurai</h1>
+    <h1>L5R Character Manager</h1>
     <p class="splash-sub">La Leggenda dei Cinque Anelli</p>
     <p class="splash-status" role="status">Cerco aggiornamenti…</p>
     <p class="splash-version">versione ${VERSION}</p>`;

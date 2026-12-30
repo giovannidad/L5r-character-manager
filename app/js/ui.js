@@ -12,6 +12,7 @@ import { VERSION } from './version.js';
 import * as texts from './texts.js';
 import * as roller from './dice-view.js';
 import './install.js';
+import { headerHtml } from './header.js';
 import * as cards from './powers-view.js';
 import { esc, displayName } from './util.js';
 
@@ -73,7 +74,7 @@ function viewHome() {
   <header class="hero">
     ${logoSvg({ size: 96 })}
     <p class="kicker">La Leggenda dei Cinque Anelli</p>
-    <h1>Creatore di samurai</h1>
+    <h1>L5R Character Manager</h1>
   </header>
   <section class="panel">
     <div class="actions">${btn('dice-open', '🎲 Tira i dadi', 'class="primary"')}${btn('powers-open', 'Schede dei poteri')}</div>
@@ -285,9 +286,6 @@ function viewWizard() {
   const stepState = (sid) => (bad.has(sid) || (optional[sid] && !optional[sid].some((k) => ch.texts[k])) ? 'todo' : 'done');
   return `
   <header class="top">
-    ${btn('home', '‹ Elenco', 'class="link"')}
-    <span>Domanda ${state.step + 1} di 20</span>
-    ${btn('sheet', 'Scheda ›', 'class="link"')}
     ${ringBar(r)}
     <nav class="steps" aria-label="Domande">${STEPS.map(([sid, label], i) => `<button type="button" data-act="goto" data-val="${i}" class="${i === state.step ? 'on' : ''} ${stepState(sid)}" title="${esc(label)}">${i + 1}</button>`).join('')}</nav>
   </header>
@@ -322,9 +320,6 @@ function viewSheet() {
   ].filter(([, k]) => ch.texts[k]);
   const stat = (label, v) => `<div class="stat"><b>${v}</b><span>${label}</span></div>`;
   return `
-  <header class="top noprint">
-    ${btn('home', '‹ Elenco', 'class="link"')}<span></span>${btn('edit', 'Modifica ›', 'class="link"')}
-  </header>
   <article class="sheet">
     <header class="sheet-head">
       <p class="kicker">${esc([ch.clan && `Clan ${ch.clan}`, ch.family && `Famiglia ${ch.family}`].filter(Boolean).join(' · '))}</p>
@@ -373,6 +368,7 @@ function render({ keepScroll = true } = {}) {
   const navX = nav?.scrollLeft || 0;
   $app.innerHTML = { home: viewHome, wizard: viewWizard, sheet: viewSheet, dice: roller.view, powers: cards.view }[state.view]();
   $app.dataset.view = state.view;
+  renderBar();
   if (state.view === 'dice') roller.animate($app);
   const newNav = $app.querySelector('.steps');
   if (newNav) {
@@ -386,11 +382,55 @@ function render({ keepScroll = true } = {}) {
 function save() {
   if (state.ch) store.put(state.ch);
 }
+// ---------- barra e cronologia ----------
+// Ogni schermata è una voce della cronologia: così funzionano anche i gesti "indietro" del telefono.
+const $bar = document.getElementById('bar');
+let at = history.state?.n || 0; // posizione corrente
+let last = at; // ultima posizione raggiungibile con "avanti"
+
+const TITLES = { home: 'L5R Character Manager', dice: 'Dadi', powers: 'Schede dei poteri' };
+
+function renderBar() {
+  if (!$bar) return;
+  const title = state.view === 'sheet' ? displayName(state.ch) : state.view === 'wizard' ? `Passo ${state.step + 1}/20` : TITLES[state.view];
+  $bar.innerHTML = headerHtml({ view: state.view, title, id: state.ch?.id, canBack: at > 0, canForward: at < last, hasCharacters: store.all().length > 0 });
+}
+
+const ownsCharacter = (view) => view === 'sheet' || view === 'wizard';
+const entry = () => ({ n: at, view: state.view, id: ownsCharacter(state.view) ? state.ch.id : null, step: state.view === 'wizard' ? state.step : 0 });
+const url = () => (state.view === 'home' ? '#' : ownsCharacter(state.view) ? `#${state.view}/${state.ch.id}` : `#${state.view}`);
+
+/** Registra la schermata attuale nella cronologia (senza doppioni) e la disegna. */
+function show() {
+  const now = entry();
+  const before = history.state;
+  if (before && before.view === now.view && before.id === now.id && before.step === now.step) history.replaceState(now, '', url());
+  else {
+    at += 1;
+    last = at;
+    history.pushState({ ...now, n: at }, '', url());
+  }
+  render({ keepScroll: false });
+}
+
 function go(view, step = state.step) {
   state.view = view;
   state.step = step;
   state.search = '';
-  history.replaceState(null, '', view === 'home' ? '#' : `#${view}/${state.ch.id}`);
+  show();
+}
+
+function restore(saved) {
+  if (!saved) return;
+  at = saved.n;
+  const ch = saved.id && store.get(saved.id);
+  if (ownsCharacter(saved.view) && !ch) state.view = 'home'; // personaggio eliminato
+  else {
+    state.view = saved.view;
+    state.step = saved.step;
+    if (ch) state.ch = ch;
+  }
+  state.search = '';
   render({ keepScroll: false });
 }
 
@@ -503,15 +543,15 @@ const actions = {
   rollsub: (_, ch) => { resetHeritageDetails(ch.heritage); ch.heritage.sub = d10(); },
   mode10: (v, ch) => { Object.assign(ch.heritage, { mode10: v, item: '', down: '', up: '' }); },
   pdf: (_, ch, style) => printSheet(ch, style),
-  'powers-open': (v) => { cards.openFor(v); state.view = 'powers'; render({ keepScroll: false }); },
-  'powers-close': () => { const id = cards.back(); if (id && (state.ch = store.get(id))) go('sheet'); else go('home'); },
+  back: () => history.back(),
+  forward: () => history.forward(),
+  'powers-open': (v) => { cards.openFor(v); go('powers'); },
   powers: (_, ch, arg) => { cards.act(arg); if (arg === 'all' || arg === 'none') render(); },
-  'dice-open': (v) => { roller.openFor(v); state.view = 'dice'; render({ keepScroll: false }); },
-  'dice-close': () => { const id = roller.back(); if (id && (state.ch = store.get(id))) go('sheet'); else go('home'); },
+  'dice-open': (v) => { roller.openFor(v); go('dice'); },
   dice: (v, _, arg) => { roller.act(arg, v); render(); },
   export: (_, ch) => download(`${displayName(ch).replace(/\s+/g, '-')}.json`, [ch]),
   'export-one': (v) => { const c = store.get(v); if (c) actions.export(null, c); },
-  'export-all': () => download('samurai-l5r.json', store.all()),
+  'export-all': () => download('l5r-personaggi.json', store.all()),
   duplicate: (_, ch) => { state.ch = { ...structuredClone(ch), id: String(Date.now()), name: `${ch.name} (copia)` }; save(); go('sheet'); },
   delete: (_, ch) => {
     if (!confirm(`Eliminare definitivamente ${displayName(ch)}?`)) return;
@@ -520,14 +560,25 @@ const actions = {
 };
 
 // Azioni che cambiano vista o non toccano il personaggio: si gestiscono da sole.
-const SELF_RENDERING = new Set(['new-guided', 'new-random', 'open', 'home', 'sheet', 'edit', 'fix', 'goto', 'prev', 'next', 'duplicate', 'delete', 'pdf', 'export', 'export-one', 'export-all', 'dice', 'dice-open', 'dice-close', 'powers', 'powers-open', 'powers-close']);
+const SELF_RENDERING = new Set(['new-guided', 'new-random', 'open', 'home', 'sheet', 'edit', 'fix', 'goto', 'prev', 'next', 'duplicate', 'delete', 'pdf', 'export', 'export-one', 'export-all', 'dice', 'dice-open', 'powers', 'powers-open', 'back', 'forward']);
 
-$app.addEventListener('click', (ev) => {
+function onClick(ev) {
   const el = ev.target.closest('[data-act]');
   if (!el || el.disabled) return;
   const [name, arg] = el.dataset.act.split(':');
   actions[name](el.dataset.val, state.ch, arg);
   if (!SELF_RENDERING.has(name)) { save(); render(); }
+}
+$app.addEventListener('click', onClick);
+$bar?.addEventListener('click', (ev) => {
+  const menu = $bar.querySelector('.menu');
+  if (ev.target.closest('[data-act], a')) menu?.removeAttribute('open'); // il comando scelto chiude il menu
+  onClick(ev);
+});
+// un tocco fuori dal menu lo chiude
+document.addEventListener?.('click', (ev) => {
+  const menu = $bar?.querySelector('.menu[open]');
+  if (menu && !menu.contains(ev.target)) menu.removeAttribute('open');
 });
 
 // I campi di testo salvano mentre si scrive, senza ridisegnare (per non perdere il cursore).
@@ -586,9 +637,16 @@ $app.addEventListener('change', async (ev) => {
 });
 
 // ---------- avvio ----------
-const [, view, id] = location.hash.match(/^#(wizard|sheet)\/(\w+)$/) || [];
-if (view && (state.ch = store.get(id))) state.view = view;
+const [, view, id] = location.hash.match(/^#(wizard|sheet|dice|powers)(?:\/(\w+))?$/) || [];
+if (view === 'dice' || view === 'powers') state.view = view;
+else if (view && (state.ch = store.get(id))) {
+  state.view = view;
+  state.step = history.state?.step || 0;
+}
+if (state.view === 'powers') cards.openFor('');
+history.replaceState(entry(), '', url());
 render();
+window.addEventListener('popstate', (ev) => restore(ev.state));
 // Stampa lanciata dal menu del browser: usa la scheda da stampa.
 window.addEventListener('beforeprint', () => {
   if (state.view === 'sheet' && !document.getElementById('print')?.innerHTML) buildPrint(state.ch, 'stampa');

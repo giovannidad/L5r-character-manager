@@ -18,19 +18,19 @@ export function openFor(id) {
   state.roll = null;
 }
 
-export const back = () => state.who;
-
 const groupOf = (skill) => Object.keys(SKILL_GROUPS).find((g) => SKILL_GROUPS[g].includes(skill));
 const approach = (ring, skill) => (skill ? dice.APPROACHES[groupOf(skill)]?.[dice.RING_NAMES.indexOf(ring)] : '');
 
 function setup() {
   const ch = state.who && store.get(state.who);
-  if (!ch) return { ch: null, values: { ...state.free }, label: 'Tiro libero' };
+  const a = approach(state.ring, state.skill);
+  const choice = [state.skill || 'Solo anello', a ? `${a} (${state.ring})` : state.ring].join(' · ');
+  // Nel tiro libero approccio e abilità danno il nome al tiro, i dadi si scelgono a mano.
+  if (!ch) return { ch: null, values: { ...state.free }, label: `Tiro libero · ${choice}` };
   const r = compute(ch);
   const ring = r.rings[state.ring];
   const skill = state.skill ? r.skills[state.skill] : 0;
-  const a = approach(state.ring, state.skill);
-  return { ch, r, values: { ring, skill, keep: ring }, label: [state.skill || 'Solo anello', a ? `${a} (${state.ring})` : state.ring].join(' · ') };
+  return { ch, r, values: { ring, skill, keep: ring }, label: choice };
 }
 
 const options = (values) => ({ ...values, voidPoint: state.voidPoint, skilled: state.skilled, unskilled: state.unskilled, compromised: state.compromised });
@@ -53,6 +53,14 @@ function result(roll) {
     : diff >= 0 ? `<p class="verdict ok">Successo${diff ? ` con ${diff} in più` : ''}</p>` : `<p class="verdict ko">Fallimento (mancano ${-diff})</p>`;
   return `<div class="totals">${item('S', `${t.successes}/${state.tn}`, 'Successi')}${item('O', t.opportunities, 'Opportunità')}${item('T', t.strife, 'Turbamento')}</div>${verdict}`;
 }
+
+const skillChip = (value, name, rank) => button('skill', `${esc(name)}${rank === '' ? '' : ` <b>${rank}</b>`}`, `chip ${value === state.skill ? 'on' : ''}`, value);
+
+/** C'è un tiro in cui si stanno ancora scegliendo i dadi. */
+const pending = () => !!state.roll && state.roll.phase !== 'done';
+
+/** Cambiare cosa si tira annulla un tiro lasciato a metà. */
+const discard = () => { if (pending()) state.roll = null; };
 
 function table() {
   const { roll } = state;
@@ -78,17 +86,17 @@ export function view() {
   const p = dice.pool(options(values));
   const opt = (value, text, current) => `<option value="${esc(value)}" ${value === current ? 'selected' : ''}>${esc(text)}</option>`;
   return `
-  <header class="top">${'<button type="button" class="link" data-act="dice-close">‹ Indietro</button>'}<strong>Dadi</strong><span></span></header>
   <section class="panel">
     <label class="field">Chi tira
       <select data-bind="dice.who">${opt('', 'Tiro libero', state.who)}${list.map((c) => opt(c.id, displayName(c), state.who)).join('')}</select></label>
-    ${ch ? `
-      <label class="field">Abilità
-        <select data-bind="dice.skill">${opt('', 'Nessuna (solo anello)', state.skill)}${Object.entries(SKILL_GROUPS).map(([g, skills]) => `<optgroup label="${g}">${skills.map((s) => opt(s, `${s} (${r.skills[s]})`, state.skill)).join('')}</optgroup>`).join('')}</select></label>
-      <div class="approaches" role="group" aria-label="Approccio">${dice.RING_NAMES.map((n) => button('ring', `<b>${r.rings[n]}</b><span>${approach(n, state.skill) || n}</span>${approach(n, state.skill) ? `<small>${n}</small>` : ''}`, `ring ${n.toLowerCase()} ${n === state.ring ? 'on' : ''}`, n)).join('')}</div>
-    ` : `
-      <div class="steppers">${stepper('Dadi Anello', 'ring', state.free.ring)}${stepper('Dadi Abilità', 'skill', state.free.skill)}${stepper('Da tenere', 'keep', state.free.keep)}</div>
-    `}
+    <h3 class="pick">Approccio</h3>
+    <div class="approaches" role="group" aria-label="Approccio">${dice.RING_NAMES.map((n) => button('ring', `${ch ? `<b>${r.rings[n]}</b>` : ''}<span>${approach(n, state.skill) || n}</span>${approach(n, state.skill) ? `<small>${n}</small>` : ''}`, `ring ${n.toLowerCase()} ${n === state.ring ? 'on' : ''}`, n)).join('')}</div>
+    <h3 class="pick">Abilità</h3>
+    <div class="skill-pick" role="group" aria-label="Abilità">
+      ${skillChip('', 'Nessuna', '')}
+      ${Object.entries(SKILL_GROUPS).map(([g, skills]) => `<p>${g}</p><div>${skills.map((n) => skillChip(n, n, ch ? r.skills[n] : '')).join('')}</div>`).join('')}
+    </div>
+    ${ch ? '' : `<div class="steppers">${stepper('Dadi Anello', 'ring', state.free.ring)}${stepper('Dadi Abilità', 'skill', state.free.skill)}${stepper('Da tenere', 'keep', state.free.keep)}</div>`}
     <div class="steppers">${stepper('TN', 'tn', state.tn)}</div>
     <details data-options ${state.voidPoint || state.skilled || state.unskilled || state.compromised ? 'open' : ''}><summary>Punto Vuoto, assistenza, condizioni</summary>
       <label class="check"><input type="checkbox" data-bind="dice.voidPoint" ${state.voidPoint ? 'checked' : ''}> Spendi 1 punto Vuoto (+1 dado Anello, +1 da tenere)</label>
@@ -96,9 +104,9 @@ export function view() {
       <label class="check"><input type="checkbox" data-bind="dice.compromised" ${state.compromised ? 'checked' : ''}> Compromesso (niente dadi con turbamento)</label>
     </details>
     <p class="meta">${esc(label)} — tiri ${p.ring} ${symbolName('ring')} e ${p.skill} ${symbolName('skill')}, ne tieni fino a ${p.keep}.</p>
-    <button type="button" class="primary throw" data-act="dice:roll" ${p.ring + p.skill ? '' : 'disabled'}>Tira i dadi</button>
   </section>
   <section class="panel">${table()}</section>
+  ${pending() ? '' : `<button type="button" class="primary fab" data-act="dice:roll" ${p.ring + p.skill ? '' : 'disabled'}><b>Tira</b><small>${p.ring} + ${p.skill} dadi</small></button>`}
   ${state.history.length ? `<section class="panel"><h3>Ultimi tiri</h3><ul class="list">${state.history.map((h) => `<li><b>${esc(h.label)}</b><span class="meta">${h.successes}/${h.tn} successi · ${h.opportunities} opportunità · ${h.strife} turbamento</span></li>`).join('')}</ul></section>` : ''}
   <p class="legend muted">${[['S', 'successo'], ['E', 'esplosivo'], ['O', 'opportunità'], ['T', 'turbamento']].map(([s, t]) => `<span>${symbolSvg(s, 16)} ${t}</span>`).join('')}</p>`;
 }
@@ -115,10 +123,12 @@ function remember() {
 export function act(name, value) {
   const before = new Set(state.roll?.dice.map((d) => d.id));
   const phase = state.roll?.phase;
-  if (name === 'ring') state.ring = value;
+  if (name === 'ring') { state.ring = value; discard(); }
+  else if (name === 'skill') { state.skill = value; discard(); }
   else if (name === 'less' || name === 'more') {
     const target = ['ring', 'skill', 'keep'].includes(value) ? state.free : state;
     const [min, max] = LIMITS[value];
+    if (target === state.free) discard();
     target[value] = Math.min(max, Math.max(min, target[value] + (name === 'more' ? 1 : -1)));
   } else if (name === 'roll') {
     const s = setup();

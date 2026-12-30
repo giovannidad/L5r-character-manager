@@ -4,18 +4,31 @@ import assert from 'node:assert/strict';
 
 const handlers = {};
 const app = { innerHTML: '', dataset: {}, addEventListener: (type, fn) => { handlers[type] = fn; }, querySelector: () => null };
+const bar = { innerHTML: '', addEventListener() {}, querySelector: () => null };
 const memory = new Map();
+
+// cronologia finta: back/forward richiamano l'ascoltatore di popstate
+const stack = [null];
+let index = 0;
+let popstate = () => {};
+const history = {
+  get state() { return stack[index]; },
+  replaceState(s) { stack[index] = s; },
+  pushState(s) { stack.splice(index + 1, stack.length, s); index += 1; },
+  back() { if (index > 0) popstate({ state: stack[--index] }); },
+  forward() { if (index < stack.length - 1) popstate({ state: stack[++index] }); },
+};
 const stubs = {
-  document: { getElementById: (id) => (id === 'app' ? app : null), querySelector: () => null },
+  document: { getElementById: (id) => (id === 'app' ? app : id === 'bar' ? bar : null), querySelector: () => null },
   window: { scrollY: 0, scrollTo() {}, addEventListener() {} },
   location: { hash: '' },
-  history: { replaceState() {} },
+  history,
   localStorage: { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, v), removeItem: (k) => memory.delete(k) },
   navigator: { userAgent: 'node', maxTouchPoints: 0 },
   matchMedia: () => ({ matches: false }),
 };
 for (const [name, value] of Object.entries(stubs)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
-globalThis.window.addEventListener = () => {};
+globalThis.window.addEventListener = (type, fn) => { if (type === 'popstate') popstate = fn; };
 globalThis.addEventListener = () => {};
 
 await import('../app/js/ui.js');
@@ -23,7 +36,7 @@ await import('../app/js/ui.js');
 const click = (act, val) => handlers.click({ target: { closest: () => ({ dataset: { act, val }, disabled: false }) } });
 
 test('elenco, personaggio casuale, scheda e dadi si aprono', () => {
-  assert.match(app.innerHTML, /Creatore di samurai/);
+  assert.match(app.innerHTML, /L5R Character Manager/);
   assert.match(app.innerHTML, /giovannidaddabbo\.com/);
   click('new-random');
   assert.equal(app.dataset.view, 'sheet');
@@ -32,10 +45,17 @@ test('elenco, personaggio casuale, scheda e dadi si aprono', () => {
   click('dice-open', id);
   assert.equal(app.dataset.view, 'dice');
   assert.match(app.innerHTML, /class="approaches"/);
+  click('dice:skill', 'Allenamento');
+  assert.match(app.innerHTML, /Contrasto/);
+  assert.match(app.innerHTML, /data-act="dice:roll"/);
   click('dice:roll');
+  assert.doesNotMatch(app.innerHTML, /data-act="dice:roll"/, 'il tasto si nasconde mentre si scelgono i dadi');
   assert.match(app.innerHTML, /class="die3d/);
-  click('dice-close');
+  click('back');
   assert.equal(app.dataset.view, 'sheet');
+  click('forward');
+  assert.equal(app.dataset.view, 'dice');
+  click('back');
   click('edit');
   assert.equal(app.dataset.view, 'wizard');
   click('home');
@@ -45,6 +65,19 @@ test('elenco, personaggio casuale, scheda e dadi si aprono', () => {
   assert.match(app.innerHTML, /PDF illustrato \([1-9]/);
   click('powers:none');
   assert.match(app.innerHTML, /PDF illustrato \(0\)/);
-  click('powers-close');
-  assert.equal(app.dataset.view, 'sheet');
+  click('back');
+  assert.equal(app.dataset.view, 'home');
+});
+
+test('barra: titolo, indietro e avanti seguono la cronologia', () => {
+  click('new-guided');
+  assert.match(bar.innerHTML, /Passo 1\/20/);
+  click('next');
+  assert.match(bar.innerHTML, /Passo 2\/20/);
+  assert.match(bar.innerHTML, /data-act="forward"[^>]*disabled/);
+  click('back');
+  assert.match(bar.innerHTML, /Passo 1\/20/);
+  assert.doesNotMatch(bar.innerHTML, /data-act="forward"[^>]*disabled/);
+  click('forward');
+  assert.match(bar.innerHTML, /Passo 2\/20/);
 });

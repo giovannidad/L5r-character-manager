@@ -1,5 +1,12 @@
 # Modifiche
 
+## 1.3.0 — 30 dicembre 2026
+
+- Tiro dei dadi: approcci e abilità si scelgono con un tocco, il lancio parte dal tasto in basso a destra.
+- Barra in alto con indietro, avanti, elenco, dadi e menu dei comandi della schermata.
+- Il nome mostrato ovunque è L5R Character Manager.
+- La cronologia segue le schermate: funzionano anche i gesti e i tasti del telefono e del browser.
+
 ## 1.2.1 — 30 dicembre 2026
 
 - Avvio più rapido; la selezione dei poteri non ricalcola il catalogo a ogni tasto.

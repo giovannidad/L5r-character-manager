@@ -22,7 +22,7 @@ function show() {
   banner.id = 'install';
   banner.setAttribute('aria-label', 'Installa l’app');
   banner.innerHTML = `<img src="icons/icon-192.png" alt="" width="44" height="44">
-    <div><strong>Installare Samurai L5A?</strong>
+    <div><strong>Installare L5R Character Manager?</strong>
     <p>${deferred ? 'Si apre come un’app e funziona anche senza rete.' : 'Tocca <b>Condividi</b> e poi <b>Aggiungi alla schermata Home</b>.'}</p></div>
     <div class="install-actions">${deferred ? '<button type="button" class="primary" data-install="yes">Installa</button>' : ''}
     <button type="button" data-install="no">${deferred ? 'Non ora' : 'Ho capito'}</button></div>`;

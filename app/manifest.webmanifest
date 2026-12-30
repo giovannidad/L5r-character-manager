@@ -1,6 +1,6 @@
 {
-  "name": "L5A – Creatore di samurai",
-  "short_name": "Samurai L5A",
+  "name": "L5R Character Manager",
+  "short_name": "L5R Character Manager",
   "description": "Creazione guidata e casuale di personaggi per La Leggenda dei Cinque Anelli GdR",
   "lang": "it",
   "start_url": "./",
