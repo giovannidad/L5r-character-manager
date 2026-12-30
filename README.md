@@ -34,3 +34,9 @@ Struttura, comandi e rilascio: [docs/SVILUPPO.md](docs/SVILUPPO.md). Modifiche: 
 ```bash
 npm start
 ```
+
+## Licenza
+
+Il codice è rilasciato con licenza **GNU GPL v3** (vedi [LICENSE](LICENSE)): chiunque può usarlo, studiarlo,
+modificarlo e ridistribuirlo, a patto che le versioni derivate restino con la stessa licenza.
+Nome, regolamento e contenuti di gioco **non** sono coperti dalla licenza: vedi [NOTICE](NOTICE).

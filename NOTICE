@@ -1,0 +1,16 @@
+L5R Character Manager
+Copyright (C) 2026 Giovanni D'Addabbo
+
+Il CODICE di questo repository è distribuito con licenza GNU GPL v3 (vedi LICENSE).
+
+La licenza NON copre i contenuti di gioco: il nome, l'ambientazione, il regolamento,
+i nomi e i dati di clan, scuole, tecniche e tratti di "La Leggenda dei Cinque Anelli"
+appartengono ai rispettivi titolari e sono qui usati solo per uso personale e di studio.
+Se sei un titolare dei diritti e vuoi la rimozione, apri una issue.
+
+Il progetto non è affiliato né approvato dall'autore o dall'editore. Il manuale in PDF
+e i testi estratti dal manuale non sono inclusi.
+
+Componenti di terze parti, con le proprie licenze:
+  - jsPDF e html2canvas: MIT (app/vendor/)
+  - font Yuji Syuku e EB Garamond: SIL Open Font License 1.1 (app/fonts/)

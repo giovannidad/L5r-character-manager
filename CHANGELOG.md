@@ -1,5 +1,9 @@
 # Modifiche
 
+## 1.4.1 — 30 dicembre 2026
+
+- Il codice è distribuito con licenza GNU GPL v3 (vedi LICENSE e NOTICE).
+
 ## 1.4.0 — 30 dicembre 2026
 
 - Un solo pulsante "Salva PDF": il tipo (illustrato o per la stampa) si sceglie al momento.
