@@ -1,5 +1,10 @@
 # Modifiche
 
+## 1.2.1 — 30 dicembre 2026
+
+- Avvio più rapido; la selezione dei poteri non ricalcola il catalogo a ogni tasto.
+- Codice comune riunito, componenti di pubblicazione aggiornati.
+
 ## 1.2.0 — 30 dicembre 2026
 
 - I dadi rotolano e rimbalzano su tutto lo schermo prima di fermarsi nel vassoio.

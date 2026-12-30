@@ -4,16 +4,17 @@ import { VERSION } from './version.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const within = (promise, ms) => Promise.race([promise, wait(ms).then(() => { throw new Error('timeout'); })]);
-const MIN_VISIBLE = 1600;
+const MIN_VISIBLE = 1000; // il tempo di vedere il logo animato
+const TIMEOUT = 4000; // con rete lenta si parte dalla versione salvata
 
 async function checkUpdates(say) {
   if (!('serviceWorker' in navigator)) return 'Pronto';
   const hadController = !!navigator.serviceWorker.controller;
   const changed = new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
   try {
-    const reg = await within(navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }), 5000);
+    const reg = await within(navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }), TIMEOUT);
     if (!navigator.onLine) return 'Sei offline: apro la versione salvata';
-    await within(reg.update(), 5000);
+    await within(reg.update(), TIMEOUT);
     const incoming = reg.installing || reg.waiting;
     if (!hadController) return 'Pronto';
     if (incoming) {
@@ -45,8 +46,8 @@ export async function runSplash() {
   await wait(Math.max(0, MIN_VISIBLE - (performance.now() - started)));
   say(result);
   el.classList.remove('checking');
-  await wait(450);
+  await wait(300);
   el.classList.add('out');
-  await wait(400);
+  await wait(400); // dissolvenza
   el.remove();
 }

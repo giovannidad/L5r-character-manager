@@ -150,7 +150,6 @@ dt { font-weight: 700; margin-top: 8px; } dd { margin: 0; white-space: pre-wrap;
 .face { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; gap: 1px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .die3d.ring .face { width: 55px; height: 55px; border-radius: 6px; background: linear-gradient(135deg, #3b3437, #141113); border: 1px solid #c9a45c; color: #f6ead0; }
 .die3d.skill .face { width: 57px; height: 57px; background: linear-gradient(135deg, #fffaf0, #e6d5ae); color: #5a1717; clip-path: polygon(50% 0, 97.6% 34.5%, 79.4% 90.5%, 20.6% 90.5%, 2.4% 34.5%); padding-top: 4px; box-sizing: border-box; }
-.die3d.skill { filter: none; }
 .sym-T { color: #e4603f; } .skill .sym-T { color: #b3261e; }
 .hint { text-align: center; margin: 10px 0; }
 .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }

@@ -4,9 +4,7 @@ import { dieHtml, rollAcross, symbolSvg, faceName } from './dice3d.js';
 import { SKILL_GROUPS } from './data.js';
 import { compute } from './engine.js';
 import * as store from './store.js';
-
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const nameOf = (c) => [c.familyName, c.name].filter(Boolean).join(' ') || 'Samurai senza nome';
+import { esc, displayName } from './util.js';
 
 const state = {
   who: '', ring: 'Aria', skill: '', free: { ring: 2, skill: 1, keep: 2 },
@@ -83,7 +81,7 @@ export function view() {
   <header class="top">${'<button type="button" class="link" data-act="dice-close">‹ Indietro</button>'}<strong>Dadi</strong><span></span></header>
   <section class="panel">
     <label class="field">Chi tira
-      <select data-bind="dice.who">${opt('', 'Tiro libero', state.who)}${list.map((c) => opt(c.id, nameOf(c), state.who)).join('')}</select></label>
+      <select data-bind="dice.who">${opt('', 'Tiro libero', state.who)}${list.map((c) => opt(c.id, displayName(c), state.who)).join('')}</select></label>
     ${ch ? `
       <label class="field">Abilità
         <select data-bind="dice.skill">${opt('', 'Nessuna (solo anello)', state.skill)}${Object.entries(SKILL_GROUPS).map(([g, skills]) => `<optgroup label="${g}">${skills.map((s) => opt(s, `${s} (${r.skills[s]})`, state.skill)).join('')}</optgroup>`).join('')}</select></label>
@@ -124,7 +122,7 @@ export function act(name, value) {
     target[value] = Math.min(max, Math.max(min, target[value] + (name === 'more' ? 1 : -1)));
   } else if (name === 'roll') {
     const s = setup();
-    state.label = s.ch ? `${nameOf(s.ch)} · ${s.label}` : s.label;
+    state.label = s.ch ? `${displayName(s.ch)} · ${s.label}` : s.label;
     state.roll = dice.start(options(s.values));
     state.voidPoint = false; // il punto Vuoto si spende per un solo tiro
     before.clear();

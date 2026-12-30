@@ -13,9 +13,9 @@ import * as texts from './texts.js';
 import * as roller from './dice-view.js';
 import './install.js';
 import * as cards from './powers-view.js';
+import { esc, displayName } from './util.js';
 
 const $app = document.getElementById('app');
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const STEPS = [
   ['clan', 'Clan', 'A quale clan appartiene il personaggio?'],
@@ -115,8 +115,6 @@ function viewHome() {
     <p class="version">Progetto amatoriale non ufficiale. La Leggenda dei Cinque Anelli appartiene ai rispettivi titolari.</p>
   </footer>`;
 }
-
-const displayName = (c) => [c.familyName, c.name].filter(Boolean).join(' ') || 'Samurai senza nome';
 
 // ---------- wizard ----------
 function ringBar(r) {

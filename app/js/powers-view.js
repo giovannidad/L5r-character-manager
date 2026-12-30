@@ -3,9 +3,8 @@ import { catalog, powers, count } from './texts.js';
 import { compute, getSchool } from './engine.js';
 import { printPowers } from './print.js';
 import * as store from './store.js';
+import { esc, displayName } from './util.js';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const nameOf = (c) => [c.familyName, c.name].filter(Boolean).join(' ') || 'Samurai senza nome';
 const GROUPS = ['Capacità di scuola', 'Kata', 'Shūji', 'Rituali', 'Kihō', 'Invocazioni', 'Ninjutsu', 'Mahō', 'Distinzioni', 'Passioni', 'Avversità', 'Ansietà'];
 
 const state = { who: '', group: '', search: '', selected: new Set() };
@@ -17,14 +16,17 @@ function ofCharacter(id) {
 
 /** Apre la selezione; con un personaggio parte dai suoi poteri. */
 export function openFor(id) {
-  Object.assign(state, { who: id || '', group: '', search: '', selected: new Set(ofCharacter(id).map((p) => p.key)) });
+  const keys = ofCharacter(id).map((p) => p.key);
+  own = id ? new Set(keys) : null;
+  Object.assign(state, { who: id || '', group: '', search: '', selected: new Set(keys) });
 }
 
 export const back = () => state.who;
 
+let own = null; // chiavi dei poteri del personaggio scelto
+
 function visible() {
   const q = state.search.trim().toLowerCase();
-  const own = state.who && new Set(ofCharacter(state.who).map((p) => p.key));
   return catalog().filter((p) => (state.group ? p.group === state.group : !own || own.has(p.key) || state.selected.has(p.key) || q)
     && (!q || p.name.toLowerCase().includes(q)));
 }
@@ -43,7 +45,7 @@ export function view() {
   <header class="top"><button type="button" class="link" data-act="powers-close">‹ Indietro</button><strong>Schede dei poteri</strong><span></span></header>
   <section class="panel">
     <label class="field">Personaggio
-      <select data-bind="powers.who">${opt('', 'Nessuno: tutto il catalogo', state.who)}${list.map((c) => opt(c.id, nameOf(c), state.who)).join('')}</select></label>
+      <select data-bind="powers.who">${opt('', 'Nessuno: tutto il catalogo', state.who)}${list.map((c) => opt(c.id, displayName(c), state.who)).join('')}</select></label>
     <label class="field">Categoria
       <select data-bind="powers.group">${opt('', state.who ? 'I poteri del personaggio' : 'Tutte', state.group)}${GROUPS.map((g) => opt(g, g, state.group)).join('')}</select></label>
     <input type="search" data-powers-search placeholder="Cerca per nome" value="${esc(state.search)}" aria-label="Cerca un potere">
@@ -66,7 +68,7 @@ export function act(name) {
   else if (name === 'none') state.selected.clear();
   else {
     const ch = state.who && store.get(state.who);
-    printPowers(chosen(), name, ch ? nameOf(ch) : 'Poteri scelti');
+    printPowers(chosen(), name, ch ? displayName(ch) : 'Poteri scelti');
   }
 }
 

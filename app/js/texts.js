@@ -26,6 +26,7 @@ export function importTexts(json) {
   const valid = Object.entries(texts || {}).filter(([, v]) => Array.isArray(v) && v.every((p) => typeof p === 'string'));
   if (!valid.length) throw new Error('Il file non contiene descrizioni.');
   cache = Object.fromEntries(valid);
+  full = null;
   globalThis.localStorage?.setItem(KEY, JSON.stringify(cache));
   return valid.length;
 }
@@ -38,12 +39,17 @@ const school = (s) => item(`s:${norm(s.ability[0])}`, 'Capacità di scuola', s.a
 const technique = (name, category, rank, page) => item(`k:${norm(name)}`, category, name, [category, rank && `grado ${rank}`, page && `p. ${page}`].filter(Boolean).join(' · '));
 const trait = (kind, name, ring, page) => ({ ...item(`t:${norm(name)}:${page}`, PLURAL[kind], name, `${KIND[kind]} · ${ring} · p. ${page}`), ring });
 
+let full = null; // costruito una volta, rifatto quando si importano i testi
+
 /** Tutti i poteri del gioco; paras è null se manca la descrizione. */
-export const catalog = () => [
-  ...SCHOOLS.map(school),
-  ...TECHNIQUES.map((t) => technique(t.name, t.category, t.rank, t.page)),
-  ...TRAITS.map((t) => trait(t.kind, t.name, t.ring, t.page)),
-];
+export function catalog() {
+  full ??= [
+    ...SCHOOLS.map(school),
+    ...TECHNIQUES.map((t) => technique(t.name, t.category, t.rank, t.page)),
+    ...TRAITS.map((t) => trait(t.kind, t.name, t.ring, t.page)),
+  ];
+  return full;
+}
 
 /** Poteri di un personaggio. */
 export function powers(r, sch) {

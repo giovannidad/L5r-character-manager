@@ -4,8 +4,8 @@ import { WEAPONS, ARMOR } from './gear.js';
 import { compute, getSchool, getHeritage } from './engine.js';
 import { logoSvg } from './logo.js';
 import { powers } from './texts.js';
+import { esc, displayName } from './util.js';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KIND = { distinzione: 'Distinzione', passione: 'Passione', avversita: 'Avversità', ansieta: 'Ansietà' };
 const STORY = [
   ['Signore', 'lord'], ['Giri', 'giri'], ['Ninjō', 'ninjo'], ['Rapporto col clan', 'q7'], ['Bushidō', 'q8'], ['Traguardo', 'q9'],
@@ -21,7 +21,7 @@ function model(ch) {
   const counts = r.equipment.reduce((m, x) => m.set(x, (m.get(x) || 0) + 1), new Map());
   return {
     ch, r, school, heritage,
-    name: [ch.familyName, ch.name].filter(Boolean).join(' ') || 'Samurai senza nome',
+    name: displayName(ch),
     weapons: WEAPONS.filter((w) => has(w.name)),
     armors: ARMOR.filter((a) => has(a.name)),
     items: [...counts].map(([x, n]) => (n > 1 ? `${x} ×${n}` : x)),
