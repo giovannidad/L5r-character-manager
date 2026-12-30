@@ -1,5 +1,9 @@
 # Modifiche
 
+## 1.6.1 — 30 dicembre 2026
+
+- Lancio dei dadi più naturale: più lento, con meno giri e un solo rimbalzo.
+
 ## 1.6.0 — 30 dicembre 2026
 
 - Dadi ridisegnati come solidi unici (WebGL), con spigoli smussati, riflessi e simboli incisi.
