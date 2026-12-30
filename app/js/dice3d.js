@@ -15,7 +15,7 @@ export const dieHtml = (die) => `<canvas class="die3d" data-die="${die.id}" data
 
 /** Disegna i dadi appena inseriti nella pagina. */
 export function paintDice(root) {
-  for (const el of root.querySelectorAll?.('canvas.die3d') || []) draw(el, { type: el.dataset.type, face: Number(el.dataset.face) });
+  for (const el of root.querySelectorAll?.('canvas.die3d') || []) draw(el, { id: Number(el.dataset.die), type: el.dataset.type, face: Number(el.dataset.face) });
 }
 
 const SIZE = VIEW;
@@ -59,7 +59,7 @@ export function rollAcross(dice, root) {
     const lines = Math.ceil(dice.length / cols);
     const rand = (min, max) => min + Math.random() * Math.max(0, max - min);
     const at = (x, y, scale = 1) => `translate(${x - SIZE / 2}px, ${y - SIZE / 2}px) scale(${scale})`;
-    const DURATION = 2300;
+    const DURATION = 1900; // media: ogni dado ha la sua durata e il suo istante di partenza
 
     const thrown = dice.map((die, i) => {
       const inRow = Math.min(cols, dice.length - Math.floor(i / cols) * cols);
@@ -71,24 +71,35 @@ export function rollAcross(dice, root) {
       fly.className = 'flying';
       fly.innerHTML = dieHtml(die);
       overlay.append(fly);
-      // lancio dal basso, un solo rimbalzo in alto e poi il dado rotola fino a fermarsi
-      const from = { x: rand(W * 0.65, W + SIZE / 2), y: H + SIZE / 2 };
-      const bounce = { x: rand(50, W * 0.5), y: rand(H * 0.2, H * 0.35) };
-      const stops = [from, bounce, { x: (bounce.x + end.x) / 2 + rand(-20, 20), y: (bounce.y + end.y) / 2 }, end];
+      // parte da un lato a caso, rimbalza su un'altra parete e rotola fino a fermarsi
+      const sides = [
+        { out: () => ({ x: rand(0, W), y: -SIZE / 2 }), wall: () => ({ x: rand(60, W - 60), y: rand(60, 110) }) }, // alto
+        { out: () => ({ x: W + SIZE / 2, y: rand(0, H) }), wall: () => ({ x: W - rand(45, 80), y: rand(H * 0.15, H * 0.85) }) }, // destra
+        { out: () => ({ x: rand(0, W), y: H + SIZE / 2 }), wall: () => ({ x: rand(60, W - 60), y: H - rand(60, 110) }) }, // basso
+        { out: () => ({ x: -SIZE / 2, y: rand(0, H) }), wall: () => ({ x: rand(45, 80), y: rand(H * 0.15, H * 0.85) }) }, // sinistra
+      ];
+      const first = Math.floor(Math.random() * sides.length);
+      const other = (first + 1 + Math.floor(Math.random() * (sides.length - 1))) % sides.length;
+      const from = sides[first].out();
+      const bounce = sides[other].wall();
+      const delay = rand(0, 140);
+      const duration = DURATION * rand(0.88, 1.12);
+      const stops = [from, bounce, { x: (bounce.x + end.x) / 2 + rand(-20, 20), y: (bounce.y + end.y) / 2 + rand(-30, 30) }, end];
       // ogni tappa è collocata in base alla strada percorsa: il dado frena con continuità, senza scatti
       const travelled = stops.map((p, k) => (k ? Math.hypot(p.x - stops[k - 1].x, p.y - stops[k - 1].y) : 0));
       const total = travelled.reduce((sum, v) => sum + v, 0);
       let sum = 0;
-      const scales = [1.25, 1.1, 1.05, 1];
+      const scales = [rand(1.15, 1.35), rand(1.05, 1.15), 1.05, 1];
       const path = stops.map((p, k) => {
         sum += travelled[k];
         return { transform: at(p.x, p.y, scales[k]), offset: k === stops.length - 1 ? 1 : sum / total };
       });
-      fly.animate(path, { duration: DURATION, easing: 'cubic-bezier(.25,.46,.45,.94)', fill: 'forwards' });
+      fly.animate(path, { duration, delay, easing: 'cubic-bezier(.25,.46,.45,.94)', fill: 'both' });
       const spin = {
         canvas: fly.firstElementChild, die, rest: restMatrix(die),
         axis: unit([Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5]),
-        turns: 540 + Math.random() * 270, // un giro e mezzo, due al massimo
+        turns: rand(540, 1000) * (Math.random() < 0.5 ? -1 : 1), // tra un giro e mezzo e tre, in un verso o nell'altro
+        delay, duration,
       };
       return { die, fly, end, spin };
     });
@@ -96,9 +107,13 @@ export function rollAcross(dice, root) {
     // il dado gira rallentando fino a mostrare la faccia uscita
     const start = performance.now();
     const tumble = (now) => {
-      const t = Math.min(1, Math.max(0, (now - start) / DURATION));
-      for (const { spin } of thrown) draw(spin.canvas, spin.die, spun(spin.axis, spin.turns * (1 - t) ** 2, spin.rest));
-      if (t < 1 && stopCurrent === stop) requestAnimationFrame(tumble);
+      let moving = false;
+      for (const { spin } of thrown) {
+        const t = Math.min(1, Math.max(0, (now - start - spin.delay) / spin.duration));
+        moving ||= t < 1;
+        draw(spin.canvas, spin.die, spun(spin.axis, spin.turns * (1 - t) ** 2, spin.rest));
+      }
+      if (moving && stopCurrent === stop) requestAnimationFrame(tumble);
     };
     tumble(start);
 
@@ -113,6 +128,6 @@ export function rollAcross(dice, root) {
         }
       }
       timer = setTimeout(stop, 440);
-    }, DURATION + 700);
+    }, Math.max(...thrown.map(({ spin }) => spin.delay + spin.duration)) + 650);
   }, 30);
 }

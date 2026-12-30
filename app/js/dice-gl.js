@@ -190,7 +190,9 @@ const TILT = times(rotX(rad(-17)), rotY(rad(19)));
 /** Orientamento a dado fermo: la faccia uscita guarda chi legge, leggermente di sbieco. */
 export function restMatrix(die) {
   const { r, d, n } = SHAPES[die.type].faces[die.face];
-  return times(TILT, [r, d, n]);
+  // ogni dado si ferma un po' ruotato; l'angolo dipende dal dado, così resta uguale a ogni ridisegno
+  const yaw = ((die.id * 137.5) % 56) - 28;
+  return spun([0, 0, 1], yaw, times(TILT, [r, d, n]));
 }
 
 /** Rotazione di `degrees` attorno ad `axis`, applicata sopra un orientamento. */

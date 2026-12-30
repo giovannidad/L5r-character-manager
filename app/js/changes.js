@@ -1,6 +1,14 @@
 // Generato da tools/release.py a partire da CHANGELOG.md
 export const CHANGES = [
  {
+  "version": "1.7.1",
+  "date": "30 dicembre 2026",
+  "items": [
+   "Lanci più casuali: i dadi partono da lati diversi, con percorsi, rotazioni e posizioni finali sempre differenti.",
+   "Movimento leggermente più veloce."
+  ]
+ },
+ {
   "version": "1.7.0",
   "date": "30 dicembre 2026",
   "items": [

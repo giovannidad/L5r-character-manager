@@ -1,5 +1,10 @@
 # Modifiche
 
+## 1.7.1 — 30 dicembre 2026
+
+- Lanci più casuali: i dadi partono da lati diversi, con percorsi, rotazioni e posizioni finali sempre differenti.
+- Movimento leggermente più veloce.
+
 ## 1.7.0 — 30 dicembre 2026
 
 - Dopo ogni aggiornamento l’app mostra cosa è cambiato. Le novità si rivedono dal menu ⋮.
