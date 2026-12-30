@@ -45,18 +45,34 @@ const TILT = 'rotateX(-16deg) rotateY(18deg)';
 const front = ({ r, d, n }) => `matrix3d(${[r[0], d[0], n[0], 0, r[1], d[1], n[1], 0, r[2], d[2], n[2], 0, 0, 0, 0, 1].map(num)})`;
 export const restTransform = (die) => `${TILT} ${front(SHAPES[die.type].faces[die.face])}`;
 
+/** Pentagono con gli angoli arrotondati, come maschera per le facce del dodecaedro. */
+const PENTAGON = [[50, 0], [97.6, 34.5], [79.4, 90.5], [20.6, 90.5], [2.4, 34.5]];
+const ROUNDED = `polygon(${PENTAGON.flatMap((v, i) => {
+  const toward = (other) => v.map((x, k) => x + (other[k] - x) * 0.22);
+  const [from, to] = [toward(PENTAGON[(i + 4) % 5]), toward(PENTAGON[(i + 1) % 5])];
+  return [0, 0.25, 0.5, 0.75, 1].map((t) => v.map((x, k) => `${num((1 - t) ** 2 * from[k] + 2 * (1 - t) * t * x + t * t * to[k])}%`).join(' '));
+})})`;
+
+const place = ({ r, d, n }, distance, scale = 1) => {
+  const at = n.map((x) => x * distance);
+  const m = [...r.map((x) => x * scale), 0, ...d.map((x) => x * scale), 0, ...n, 0, ...at, 1].map(num);
+  return `translate(-50%,-50%) matrix3d(${m})`;
+};
+
 export function dieHtml(die) {
   const { faces, radius } = SHAPES[die.type];
   const shown = faces[die.face];
-  const html = faces.map(({ r, d, n }, i) => {
-    const at = n.map((x) => x * radius);
-    const m = [r[0], r[1], r[2], 0, d[0], d[1], d[2], 0, n[0], n[1], n[2], 0, at[0], at[1], at[2], 1].map(num);
+  // nucleo appena più piccolo: chiude le fessure lasciate dagli angoli arrotondati
+  const core = faces.map((f) => `<span class="core" style="transform:${place(f, radius * 0.9, 0.9)}"></span>`).join('');
+  const clip = die.type === 'skill' ? `clip-path:${ROUNDED};` : '';
+  const html = faces.map((f, i) => {
+    const { n } = f;
     // luce dall'alto, calcolata sulla posizione finale
     const seen = [dot(shown.r, n), dot(shown.d, n), dot(shown.n, n)];
     const light = num(0.72 + 0.4 * Math.max(0, dot(seen, unit([-0.3, -0.6, 0.75]))));
-    return `<span class="face" style="transform:translate(-50%,-50%) matrix3d(${m});filter:brightness(${light})">${[...FACES[die.type][i]].map((s) => symbolSvg(s, FACES[die.type][i].length > 1 ? 16 : 24)).join('')}</span>`;
+    return `<span class="face" style="${clip}transform:${place(f, radius)};filter:brightness(${light})">${[...FACES[die.type][i]].map((s) => symbolSvg(s, FACES[die.type][i].length > 1 ? 16 : 24)).join('')}</span>`;
   }).join('');
-  return `<span class="die3d ${die.type}" data-die="${die.id}" style="transform:${restTransform(die)}">${html}</span>`;
+  return `<span class="die3d ${die.type}" data-die="${die.id}" style="transform:${restTransform(die)}">${core}${html}</span>`;
 }
 
 const SIZE = 88;

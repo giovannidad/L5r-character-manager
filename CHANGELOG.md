@@ -1,5 +1,9 @@
 # Modifiche
 
+## 1.5.0 — 30 dicembre 2026
+
+- Dadi 3D con spigoli arrotondati, sfumature e ombre.
+
 ## 1.4.1 — 30 dicembre 2026
 
 - Il codice è distribuito con licenza GNU GPL v3 (vedi LICENSE e NOTICE).

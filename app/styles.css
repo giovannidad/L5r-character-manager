@@ -143,13 +143,19 @@ dt { font-weight: 700; margin-top: 8px; } dd { margin: 0; white-space: pre-wrap;
 .tray.empty { color: #dbe8df; }
 #app .die { position: relative; width: 88px; height: 88px; padding: 0; background: none; border: 2px solid transparent; border-radius: 50%; perspective: 500px; display: flex; align-items: center; justify-content: center; box-shadow: none; }
 #app .die.kept { border-color: #f2c94c; background: #f2c94c33; }
-#app .die.off .face { opacity: .4; }
+#app .die.off { opacity: .4; }
 #app .die.locked { border-color: #c0392b; border-style: dashed; }
 .die i { position: absolute; bottom: -2px; font-size: .65rem; background: #f2c94c; color: #222; padding: 0 5px; border-radius: 8px; }
 .die3d { position: relative; width: 0; height: 0; transform-style: preserve-3d; }
 .face { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; gap: 1px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.die3d.ring .face { width: 55px; height: 55px; border-radius: 6px; background: linear-gradient(135deg, #3b3437, #141113); border: 1px solid #c9a45c; color: #f6ead0; }
-.die3d.skill .face { width: 57px; height: 57px; background: linear-gradient(135deg, #fffaf0, #e6d5ae); color: #5a1717; clip-path: polygon(50% 0, 97.6% 34.5%, 79.4% 90.5%, 20.6% 90.5%, 2.4% 34.5%); padding-top: 4px; box-sizing: border-box; }
+.die3d.ring .face { width: 55px; height: 55px; border-radius: 13px; background: radial-gradient(circle at 32% 26%, #6a5d60, #2a2427 55%, #0f0c0e); border: 1px solid #c9a45c; box-sizing: border-box; box-shadow: inset 2px 3px 6px #ffffff38, inset -4px -5px 10px #000c; color: #f6ead0; }
+.die3d.skill .face { width: 57px; height: 57px; background: radial-gradient(circle at 38% 30%, #fffdf6 0 20%, #f3e5c2 55%, #c9ab74); color: #5a1717; padding-top: 4px; box-sizing: border-box; }
+.core { position: absolute; left: 0; top: 0; }
+.die3d.ring .core { width: 55px; height: 55px; border-radius: 8px; background: #3d3236; }
+.die3d.skill .core { width: 57px; height: 57px; background: #cdb17c; clip-path: polygon(50% 0, 97.6% 34.5%, 79.4% 90.5%, 20.6% 90.5%, 2.4% 34.5%); }
+.face .sym { filter: drop-shadow(0 1px 1px #0007); }
+/* ombra sul tavolo */
+#app .die::before { content: ''; position: absolute; left: 14px; right: 6px; bottom: 3px; height: 18px; border-radius: 50%; background: radial-gradient(closest-side, #000b, #0000); }
 .sym-T { color: #e4603f; } .skill .sym-T { color: #b3261e; }
 .hint { text-align: center; margin: 10px 0; }
 .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
@@ -177,7 +183,7 @@ input[type=search] { width: 100%; box-sizing: border-box; }
 /* dadi che rotolano sullo schermo */
 .throw-overlay { position: fixed; inset: 0; z-index: 45; overflow: hidden; background: #0e1a1299; transition: background .4s; cursor: pointer; }
 .throw-overlay.settling { background: transparent; }
-.flying { position: absolute; left: 0; top: 0; width: 88px; height: 88px; display: flex; align-items: center; justify-content: center; perspective: 500px; filter: drop-shadow(0 14px 10px #0009); }
+.flying { position: absolute; left: 0; top: 0; width: 88px; height: 88px; display: flex; align-items: center; justify-content: center; perspective: 500px; filter: drop-shadow(0 8px 5px #0008) drop-shadow(0 22px 18px #0006); }
 @media print { .throw-overlay { display: none !important; } }
 
 /* ---- barra in alto ---- */
