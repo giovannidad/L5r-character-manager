@@ -40,4 +40,11 @@ test('elenco, personaggio casuale, scheda e dadi si aprono', () => {
   assert.equal(app.dataset.view, 'wizard');
   click('home');
   assert.equal(app.dataset.view, 'home');
+  click('powers-open', id);
+  assert.equal(app.dataset.view, 'powers');
+  assert.match(app.innerHTML, /PDF illustrato \([1-9]/);
+  click('powers:none');
+  assert.match(app.innerHTML, /PDF illustrato \(0\)/);
+  click('powers-close');
+  assert.equal(app.dataset.view, 'sheet');
 });

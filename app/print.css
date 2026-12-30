@@ -92,6 +92,7 @@
 #print .pcard p { margin: 0 0 3px; font-size: 9.5pt; line-height: 1.25; }
 #print .pcard h5 { margin: 4px 0 2px; font-size: 9pt; text-transform: uppercase; letter-spacing: .06em; }
 .eco-powers { break-before: page; }
+.eco-powers.only { break-before: auto; }
 .eco-powers > div { columns: 2; column-gap: 5mm; }
 #print.stampa .pcard { border: 1px solid #000; border-radius: 4px; padding: 5px 7px; margin-bottom: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .stampa .pcard header { border-bottom: 1px solid #999; break-inside: avoid; break-after: avoid; }

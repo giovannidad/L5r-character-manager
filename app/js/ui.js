@@ -12,6 +12,7 @@ import { VERSION } from './version.js';
 import * as texts from './texts.js';
 import * as roller from './dice-view.js';
 import './install.js';
+import * as cards from './powers-view.js';
 
 const $app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -75,7 +76,7 @@ function viewHome() {
     <h1>Creatore di samurai</h1>
   </header>
   <section class="panel">
-    ${btn('dice-open', '🎲 Tira i dadi', 'class="primary"')}
+    <div class="actions">${btn('dice-open', '🎲 Tira i dadi', 'class="primary"')}${btn('powers-open', 'Schede dei poteri')}</div>
   </section>
   <section class="panel">
     <h2>Guidato</h2>
@@ -103,11 +104,6 @@ function viewHome() {
       <label class="filebtn">Importa JSON<input type="file" accept="application/json,.json" data-import></label>
       ${list.length ? btn('export-all', 'Esporta tutti') : ''}
     </div>
-  </section>
-  <section class="panel">
-    <h2>Descrizioni dei poteri</h2>
-    <p class="muted">${texts.count() ? `${texts.count()} descrizioni caricate su questo dispositivo: i PDF includono le schede complete.` : 'Importa il file testi-manuale.json, creato dal tuo manuale, per stampare le schede con le descrizioni complete.'}</p>
-    <label class="filebtn">Importa testi<input type="file" accept="application/json,.json" data-import></label>
   </section>
   <footer class="credits muted">
     <p>
@@ -361,9 +357,9 @@ function viewSheet() {
     ${heritage ? `<section><h3>Eredità</h3><p><b>${esc(heritage.name)}.</b> ${esc(heritage.text)}</p></section>` : ''}
     ${story.length ? `<section><h3>Storia e personalità</h3><dl>${story.map(([l, k]) => `<dt>${l}</dt><dd>${esc(ch.texts[k])}</dd>`).join('')}</dl></section>` : ''}
   </article>
-  ${texts.count() ? '' : '<p class="warn noprint">I PDF non includono le descrizioni dei poteri: importa <b>testi-manuale.json</b> dalla schermata Elenco.</p>'}
   <div class="actions noprint">
     ${btn('dice-open', '🎲 Tira i dadi', `data-val="${esc(ch.id)}"`)}
+    ${btn('powers-open', 'Schede dei poteri', `data-val="${esc(ch.id)}"`)}
     ${btn('pdf:illustrata', 'PDF illustrato', 'class="primary"')}
     ${btn('pdf:stampa', 'PDF da stampa')}
     ${btn('export', 'Esporta JSON')}
@@ -377,7 +373,7 @@ function render({ keepScroll = true } = {}) {
   const y = window.scrollY;
   const nav = $app.querySelector('.steps');
   const navX = nav?.scrollLeft || 0;
-  $app.innerHTML = { home: viewHome, wizard: viewWizard, sheet: viewSheet, dice: roller.view }[state.view]();
+  $app.innerHTML = { home: viewHome, wizard: viewWizard, sheet: viewSheet, dice: roller.view, powers: cards.view }[state.view]();
   $app.dataset.view = state.view;
   if (state.view === 'dice') roller.animate($app);
   const newNav = $app.querySelector('.steps');
@@ -509,6 +505,9 @@ const actions = {
   rollsub: (_, ch) => { resetHeritageDetails(ch.heritage); ch.heritage.sub = d10(); },
   mode10: (v, ch) => { Object.assign(ch.heritage, { mode10: v, item: '', down: '', up: '' }); },
   pdf: (_, ch, style) => printSheet(ch, style),
+  'powers-open': (v) => { cards.openFor(v); state.view = 'powers'; render({ keepScroll: false }); },
+  'powers-close': () => { const id = cards.back(); if (id && (state.ch = store.get(id))) go('sheet'); else go('home'); },
+  powers: (_, ch, arg) => { cards.act(arg); if (arg === 'all' || arg === 'none') render(); },
   'dice-open': (v) => { roller.openFor(v); state.view = 'dice'; render({ keepScroll: false }); },
   'dice-close': () => { const id = roller.back(); if (id && (state.ch = store.get(id))) go('sheet'); else go('home'); },
   dice: (v, _, arg) => { roller.act(arg, v); render(); },
@@ -523,7 +522,7 @@ const actions = {
 };
 
 // Azioni che cambiano vista o non toccano il personaggio: si gestiscono da sole.
-const SELF_RENDERING = new Set(['new-guided', 'new-random', 'open', 'home', 'sheet', 'edit', 'fix', 'goto', 'prev', 'next', 'duplicate', 'delete', 'pdf', 'export', 'export-one', 'export-all', 'dice', 'dice-open', 'dice-close']);
+const SELF_RENDERING = new Set(['new-guided', 'new-random', 'open', 'home', 'sheet', 'edit', 'fix', 'goto', 'prev', 'next', 'duplicate', 'delete', 'pdf', 'export', 'export-one', 'export-all', 'dice', 'dice-open', 'dice-close', 'powers', 'powers-open', 'powers-close']);
 
 $app.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-act]');
@@ -536,6 +535,15 @@ $app.addEventListener('click', (ev) => {
 // I campi di testo salvano mentre si scrive, senza ridisegnare (per non perdere il cursore).
 $app.addEventListener('input', (ev) => {
   const el = ev.target;
+  if (el.dataset.powersSearch !== undefined) {
+    const pos = el.selectionStart;
+    cards.set('search', el.value);
+    render();
+    const again = $app.querySelector('[data-powers-search]');
+    again.focus();
+    again.setSelectionRange(pos, pos);
+    return;
+  }
   if (el.dataset.search !== undefined) {
     state.search = el.value;
     const pos = el.selectionStart;
@@ -567,6 +575,7 @@ $app.addEventListener('change', async (ev) => {
   if (!bind) return;
   const value = el.type === 'checkbox' ? el.checked : el.value;
   if (bind.startsWith('opts.')) { setPath(state, bind, value); return; }
+  if (bind.startsWith('powers.')) { cards.set(bind.slice(7), el.value); render(); return; }
   if (bind.startsWith('dice.')) { roller.set(bind.slice(5), value); render(); return; }
   if (bind === 'ui.allSchools') { state.allSchools = value; render(); return; }
   if (bind === 'ui.freeHeritage') {

@@ -1,5 +1,10 @@
 # Modifiche
 
+## 1.2.0 — 30 dicembre 2026
+
+- I dadi rotolano e rimbalzano su tutto lo schermo prima di fermarsi nel vassoio.
+- Schede dei poteri: scegli dal personaggio o da tutto il catalogo e crea il PDF dei soli selezionati.
+
 ## 1.1.0 — 30 dicembre 2026
 
 - Tiro dei dadi con dadi 3D: approcci e abilità del personaggio o tiro libero.

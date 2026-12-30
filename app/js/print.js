@@ -44,7 +44,7 @@ const gearTables = (m) => `
   <p class="items">${m.items.map(esc).join(' · ')}</p>
   ${m.heritage?.kind === 'lost' && m.ch.heritage.item ? `<p class="items">Cimelio perduto: ${esc(m.ch.heritage.item)}</p>` : ''}`;
 
-const identity = (m) => [
+const identity = (m) => m.subtitle ?? [
   m.ch.clan && `Clan ${m.ch.clan}`, m.ch.family && `Famiglia ${m.ch.family}`, m.school?.name,
   m.school?.roles.join(' / '), 'Grado 1', m.ch.gender && (m.ch.gender === 'f' ? 'Donna' : 'Uomo'),
 ].filter(Boolean).map(esc).join(' · ');
@@ -59,7 +59,8 @@ const paraHtml = (p) => {
   return `<p>${label ? `<b>${esc(label[0])}</b>${esc(p.slice(label[0].length))}` : esc(p)}</p>`;
 };
 const cardHead = (p, more) => `<header><h4>${esc(p.name)}${more ? ' <i>(segue)</i>' : ''}</h4><span>${esc(p.meta)}</span>${p.note && !more ? `<em>${esc(p.note)}</em>` : ''}</header>`;
-const card = (p) => `<div class="pcard">${cardHead(p)}${p.paras.map(paraHtml).join('')}</div>`;
+const NO_TEXT = ['Descrizione non caricata: consulta il manuale alla pagina indicata.'];
+const card = (p) => `<div class="pcard">${cardHead(p)}${(p.paras || NO_TEXT).map(paraHtml).join('')}</div>`;
 
 /** Impagina le schede illustrate in due colonne, spezzando le descrizioni lunghe tra colonne e pagine. */
 function paginatePowers(root, m) {
@@ -83,7 +84,7 @@ function paginatePowers(root, m) {
   nextColumn();
   for (const p of m.powers) {
     let box = open(p);
-    for (const [i, para] of p.paras.entries()) {
+    for (const [i, para] of (p.paras || NO_TEXT).entries()) {
       box.insertAdjacentHTML('beforeend', paraHtml(para));
       if (!overflows() || (!column.previousElementSibling && column.children.length === 1 && box.children.length === 2)) continue;
       const moved = box.lastElementChild;
@@ -204,21 +205,30 @@ function fitPages(root) {
   }
 }
 
-/** Prepara il contenitore di stampa (invisibile a schermo). */
-export async function buildPrint(ch, style) {
+async function prepare(style) {
   let root = document.getElementById('print');
   if (!root) { root = document.createElement('div'); root.id = 'print'; document.body.append(root); }
   let css = document.getElementById('page-style');
   if (!css) { css = document.createElement('style'); css.id = 'page-style'; document.head.append(css); }
   css.textContent = PAGE_CSS[style];
-  const m = model(ch);
   root.className = style;
-  root.innerHTML = style === 'illustrata' ? deluxe(m) : economy(m);
+  return root;
+}
+
+async function fontsReady() {
   if (document.fonts) {
     await Promise.all(['40px "Yuji Syuku"', '16px "EB Garamond"', '600 16px "EB Garamond"', 'italic 16px "EB Garamond"']
       .map((f) => document.fonts.load(f, 'Aōū'))).catch(() => {});
     await document.fonts.ready;
   }
+}
+
+/** Prepara il contenitore di stampa (invisibile a schermo). */
+export async function buildPrint(ch, style) {
+  const root = await prepare(style);
+  const m = model(ch);
+  root.innerHTML = style === 'illustrata' ? deluxe(m) : economy(m);
+  await fontsReady();
   if (style === 'illustrata') {
     fitPages(root);
     if (m.powers.length) paginatePowers(root, m);
@@ -226,10 +236,29 @@ export async function buildPrint(ch, style) {
   return m.name;
 }
 
-export async function printSheet(ch, style) {
-  const name = await buildPrint(ch, style);
+function openPrintDialog(fileName) {
   const previous = document.title;
-  document.title = `${name} - scheda ${style}`; // diventa il nome del PDF
+  document.title = fileName; // diventa il nome del PDF
   window.addEventListener('afterprint', () => { document.title = previous; }, { once: true });
   window.print();
+}
+
+export async function printSheet(ch, style) {
+  const name = await buildPrint(ch, style);
+  openPrintDialog(`${name} - scheda ${style}`);
+}
+
+/** Solo le schede dei poteri scelti. */
+export async function buildPowers(list, style, name) {
+  const root = await prepare(style);
+  const m = { name, powers: list, subtitle: `${list.length} schede` };
+  root.innerHTML = style === 'illustrata' ? ''
+    : `<article class="eco"><section class="eco-powers only"><h3>Schede dei poteri — ${esc(name)}</h3><div>${list.map(card).join('')}</div></section></article>`;
+  await fontsReady();
+  if (style === 'illustrata') paginatePowers(root, m);
+}
+
+export async function printPowers(list, style, name) {
+  await buildPowers(list, style, name);
+  openPrintDialog(`${name} - poteri ${style}`);
 }

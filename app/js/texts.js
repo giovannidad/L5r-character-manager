@@ -1,5 +1,8 @@
 // Descrizioni complete prese dal manuale dell'utente (testi-manuale.json, vedi tools/estrai-testi.py).
 // Il testo è protetto: non sta nell'app, si importa e resta solo sul dispositivo.
+import { SCHOOLS } from './data.js';
+import { TECHNIQUES, TRAITS } from './data-lists.js';
+
 const KEY = 'l5r.testi';
 let cache;
 
@@ -27,14 +30,26 @@ export function importTexts(json) {
   return valid.length;
 }
 
-/** Elenco dei poteri di un personaggio; paras è null se manca la descrizione. */
-export function powers(r, school) {
-  const t = all();
-  const get = (key) => t[key] || null;
-  const KIND = { distinzione: 'Distinzione', passione: 'Passione', avversita: 'Avversità', ansieta: 'Ansietà' };
+const KIND = { distinzione: 'Distinzione', passione: 'Passione', avversita: 'Avversità', ansieta: 'Ansietà' };
+const PLURAL = { distinzione: 'Distinzioni', passione: 'Passioni', avversita: 'Avversità', ansieta: 'Ansietà' };
+const get = (key) => all()[key] || null;
+const item = (key, group, name, meta) => ({ key, group, name, meta, paras: get(key) });
+const school = (s) => item(`s:${norm(s.ability[0])}`, 'Capacità di scuola', s.ability[0], `Capacità di scuola · ${s.name} · p. ${s.page}`);
+const technique = (name, category, rank, page) => item(`k:${norm(name)}`, category, name, [category, rank && `grado ${rank}`, page && `p. ${page}`].filter(Boolean).join(' · '));
+const trait = (kind, name, ring, page) => ({ ...item(`t:${norm(name)}:${page}`, PLURAL[kind], name, `${KIND[kind]} · ${ring} · p. ${page}`), ring });
+
+/** Tutti i poteri del gioco; paras è null se manca la descrizione. */
+export const catalog = () => [
+  ...SCHOOLS.map(school),
+  ...TECHNIQUES.map((t) => technique(t.name, t.category, t.rank, t.page)),
+  ...TRAITS.map((t) => trait(t.kind, t.name, t.ring, t.page)),
+];
+
+/** Poteri di un personaggio. */
+export function powers(r, sch) {
   return [
-    ...(school ? [{ name: school.ability[0], meta: `Capacità di scuola · p. ${school.page}`, paras: get(`s:${norm(school.ability[0])}`) }] : []),
-    ...r.techniques.map((x) => ({ name: x.name, meta: [x.category, x.rank && `grado ${x.rank}`, x.page && `p. ${x.page}`].filter(Boolean).join(' · '), paras: get(`k:${norm(x.name)}`) })),
-    ...r.traits.map((x) => ({ name: x.name, meta: `${KIND[x.kind]} · ${x.ring} · p. ${x.page}`, ring: x.ring, note: x.note, paras: get(`t:${norm(x.name)}:${x.page}`) })),
+    ...(sch ? [school(sch)] : []),
+    ...r.techniques.map((x) => technique(x.name, x.category, x.rank, x.page)),
+    ...r.traits.map((x) => ({ ...trait(x.kind, x.name, x.ring, x.page), note: x.note })),
   ];
 }
