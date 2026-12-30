@@ -1,7 +1,8 @@
 // Scelta dei poteri da stampare come schede.
 import { catalog, powers, count } from './texts.js';
 import { compute, getSchool } from './engine.js';
-import { printPowers } from './print.js';
+import { savePdfPowers } from './pdf-export.js';
+import { choosePdfStyle } from './pdf-choice.js';
 import * as store from './store.js';
 import { esc, displayName } from './util.js';
 
@@ -55,18 +56,21 @@ export function view() {
   </section>
   <section class="panel power-list">${shown.length ? shown.map(item).join('') : '<p class="muted">Nessun potere trovato.</p>'}</section>
   <div class="actions powers-bar">
-    <button type="button" class="primary" data-act="powers:illustrata" ${n ? '' : 'disabled'}>PDF illustrato (${n})</button>
-    <button type="button" data-act="powers:stampa" ${n ? '' : 'disabled'}>PDF da stampa (${n})</button>
+    <button type="button" class="primary" data-act="powers:pdf" ${n ? '' : 'disabled'}>Salva PDF (${n})</button>
   </div>`;
 }
 
 export function act(name) {
   if (name === 'all') for (const p of visible()) state.selected.add(p.key);
   else if (name === 'none') state.selected.clear();
-  else {
-    const ch = state.who && store.get(state.who);
-    printPowers(chosen(), name, ch ? displayName(ch) : 'Poteri scelti');
-  }
+  else if (name === 'pdf') savePdf();
+}
+
+async function savePdf() {
+  const list = chosen();
+  const ch = state.who && store.get(state.who);
+  const style = await choosePdfStyle();
+  if (style) await savePdfPowers(list, style, ch ? displayName(ch) : 'Poteri scelti');
 }
 
 export function set(key, value) {

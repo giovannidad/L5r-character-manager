@@ -1,6 +1,6 @@
 # Sviluppo
 
-JavaScript senza dipendenze né build. Servono Node 18+ e Python 3.
+JavaScript senza build; uniche librerie incluse, jsPDF e html2canvas. Servono Node 18+ e Python 3.
 
 | Comando | Cosa fa |
 | --- | --- |
@@ -24,6 +24,8 @@ JavaScript senza dipendenze né build. Servono Node 18+ e Python 3.
 | `app/js/dice.js`, `dice3d.js`, `dice-view.js` | regole del tiro, dadi 3D, schermata |
 | `app/js/powers-view.js` | scelta dei poteri da stampare |
 | `app/js/header.js` | barra in alto e menu |
+| `app/js/pdf-export.js`, `pdf-choice.js` | creazione e salvataggio del file PDF |
+| `app/vendor/` | jsPDF e html2canvas (MIT) |
 | `app/js/texts.js` | descrizioni importate dall'utente |
 | `app/js/logo.js`, `app/js/splash.js` | logo, avvio e ricerca aggiornamenti |
 | `tools/` | versione ed estrazione dei testi |

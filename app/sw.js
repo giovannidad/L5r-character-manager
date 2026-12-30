@@ -1,6 +1,6 @@
 // Offline: l'app parte dalla cache. Un nuovo VERSION installa la versione nuova (vedi splash.js).
 // VERSION e ASSETS sono generati da tools/release.py
-const VERSION = '10fdd838';
+const VERSION = '8921a0c4';
 const ASSETS = [
   './',
   'fonts/NOTICE.txt',
@@ -30,6 +30,8 @@ const ASSETS = [
   'js/header.js',
   'js/install.js',
   'js/logo.js',
+  'js/pdf-choice.js',
+  'js/pdf-export.js',
   'js/powers-view.js',
   'js/print.js',
   'js/random.js',
@@ -41,6 +43,10 @@ const ASSETS = [
   'manifest.webmanifest',
   'print.css',
   'styles.css',
+  'vendor/LICENSE-html2canvas.txt',
+  'vendor/LICENSE-jspdf.txt',
+  'vendor/html2canvas.min.js',
+  'vendor/jspdf.umd.min.js',
   'js/version.js',
 ];
 const CACHE = `l5r-${VERSION}`;

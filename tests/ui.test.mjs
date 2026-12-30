@@ -40,7 +40,7 @@ test('elenco, personaggio casuale, scheda e dadi si aprono', () => {
   assert.match(app.innerHTML, /giovannidaddabbo\.com/);
   click('new-random');
   assert.equal(app.dataset.view, 'sheet');
-  for (const text of ['Abilità', 'PDF illustrato', 'PDF da stampa', 'Storia e personalità']) assert.match(app.innerHTML, new RegExp(text));
+  for (const text of ['Abilità', 'Salva PDF', 'Storia e personalità']) assert.match(app.innerHTML, new RegExp(text));
   const [{ id }] = JSON.parse(memory.get('l5r.characters'));
   click('dice-open', id);
   assert.equal(app.dataset.view, 'dice');
@@ -62,9 +62,9 @@ test('elenco, personaggio casuale, scheda e dadi si aprono', () => {
   assert.equal(app.dataset.view, 'home');
   click('powers-open', id);
   assert.equal(app.dataset.view, 'powers');
-  assert.match(app.innerHTML, /PDF illustrato \([1-9]/);
+  assert.match(app.innerHTML, /Salva PDF \([1-9]/);
   click('powers:none');
-  assert.match(app.innerHTML, /PDF illustrato \(0\)/);
+  assert.match(app.innerHTML, /Salva PDF \(0\)/);
   click('back');
   assert.equal(app.dataset.view, 'home');
 });

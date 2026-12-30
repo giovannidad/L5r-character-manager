@@ -25,7 +25,8 @@
 .eco-track em { font-size: 9pt; }
 .line { flex: 1; border-bottom: 1px solid #666; height: 1em; }
 #print.stampa h3 { font-size: 11pt; text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid #000; margin: 9px 0 4px; break-after: avoid; }
-.eco-skills { columns: 3; column-gap: 14px; }
+.eco-skills { display: flex; gap: 14px; }
+.eco-skills > div, .dx-skills > div { flex: 1; min-width: 0; }
 .stampa .skill-group { break-inside: avoid; margin-bottom: 4px; }
 #print h4 { font-size: 10pt; font-weight: 600; }
 .skill { display: flex; justify-content: space-between; align-items: center; gap: 6px; border-bottom: 1px dotted #bbb; }
@@ -50,20 +51,22 @@
 .page footer { position: absolute; left: 12mm; right: 12mm; bottom: 9mm; display: flex; justify-content: space-between; font-style: italic; font-size: 9pt; color: #7a6450; }
 .banner { display: flex; gap: 16px; align-items: center; background: linear-gradient(100deg, #561414, #8e2323 60%, #6d1a1a); color: #f8ecd2; border-radius: 4px; padding: 10px 16px; border-bottom: 3px solid #c9a45c; }
 .banner .logo { flex: none; }
-#print .banner h1, #print .slim h2, #print.illustrata h3, .ring-value { font-family: "Yuji Syuku", "EB Garamond", serif; font-weight: 400; }
+#print .banner h1, #print .slim h2, #print.illustrata h3 { font-family: "Yuji Syuku", "EB Garamond", serif; font-weight: 400; }
 #print .banner h1 { font-size: 34pt; line-height: 1.2; }
 #print .banner .kicker { text-transform: uppercase; letter-spacing: .25em; font-size: 8.5pt; color: #e3c27c; }
 .hero-row { display: grid; grid-template-columns: 78mm 1fr; gap: 6mm; align-items: center; margin-top: 3mm; }
-.ring-star { width: 100%; height: auto; }
-.ring-value { font-size: 36px; }
-.ring-name { font-family: "EB Garamond", serif; font-size: 14px; font-weight: 600; }
+.ring-star { position: relative; width: 78mm; height: 73.1mm; }
+.ring-star svg { display: block; width: 100%; height: 100%; }
+.node { position: absolute; transform: translate(-50%, -50%); width: 21mm; height: 21mm; box-sizing: border-box; border: 1.5mm solid; border-radius: 50%; background: #fbf5e6; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.node b { font: 400 9mm/1 "Yuji Syuku", serif; }
+.node span { font-size: 3.4mm; font-weight: 600; }
 .medals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .medal { text-align: center; border: .8pt solid #b08d4c; border-radius: 4px; padding: 3px 2px 4px; background: #fffaf0b3; }
 .medal b { display: block; font-size: 19pt; line-height: 1.1; color: #7a1f1f; }
 .medal span { font-size: 8.5pt; }
 #print.illustrata h3 { display: flex; align-items: center; gap: 10px; color: #7a1f1f; font-size: 15pt; margin: 4mm 0 2mm; }
 #print.illustrata h3::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, #8e2323, #b08d4c 55%, transparent); }
-.dx-skills { columns: 3; column-gap: 6mm; }
+.dx-skills { display: flex; gap: 6mm; }
 .illustrata .skill-group { break-inside: avoid; margin-bottom: 2mm; }
 #print.illustrata h4 { color: #8a6a2f; text-transform: uppercase; letter-spacing: .1em; font-size: 8.5pt; }
 .illustrata .skill { border-bottom: .5pt solid #d8c49a; font-size: 10.5pt; }
@@ -93,6 +96,8 @@
 #print .pcard h5 { margin: 4px 0 2px; font-size: 9pt; text-transform: uppercase; letter-spacing: .06em; }
 .eco-powers { break-before: page; }
 .eco-powers.only { break-before: auto; }
+/* nel file generato le schede da stampa vanno in una colonna, per poterle dividere tra le pagine */
+#print.export .eco-powers > div { columns: auto; }
 .eco-powers > div { columns: 2; column-gap: 5mm; }
 #print.stampa .pcard { border: 1px solid #000; border-radius: 4px; padding: 5px 7px; margin-bottom: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .stampa .pcard header { border-bottom: 1px solid #999; break-inside: avoid; break-after: avoid; }

@@ -22,7 +22,7 @@ const link = (href, label) => `<a href="${href}" ${href.startsWith('http') ? 'ta
 /** Comandi del menu che dipendono dalla schermata. */
 function contextual({ view, id, hasCharacters }) {
   if (view === 'sheet') {
-    return [item('edit', 'Modifica'), item('pdf:illustrata', 'PDF illustrato'), item('pdf:stampa', 'PDF da stampa'),
+    return [item('edit', 'Modifica'), item('pdf', 'Salva PDF'), item('print', 'Stampa'),
       item('export', 'Esporta JSON'), item('duplicate', 'Duplica'), item('delete', 'Elimina', id, 'danger')].join('');
   }
   if (view === 'wizard') return item('sheet', 'Vai alla scheda');

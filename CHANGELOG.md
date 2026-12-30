@@ -1,5 +1,10 @@
 # Modifiche
 
+## 1.4.0 — 30 dicembre 2026
+
+- Un solo pulsante "Salva PDF": il tipo (illustrato o per la stampa) si sceglie al momento.
+- Il file PDF è creato dall’app e si può scegliere dove salvarlo. "Stampa" resta nel menu.
+
 ## 1.3.0 — 30 dicembre 2026
 
 - Tiro dei dadi: approcci e abilità si scelgono con un tocco, il lancio parte dal tasto in basso a destra.

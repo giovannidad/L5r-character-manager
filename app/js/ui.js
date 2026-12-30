@@ -12,6 +12,8 @@ import { VERSION } from './version.js';
 import * as texts from './texts.js';
 import * as roller from './dice-view.js';
 import './install.js';
+import { choosePdfStyle } from './pdf-choice.js';
+import { savePdfSheet } from './pdf-export.js';
 import { headerHtml } from './header.js';
 import * as cards from './powers-view.js';
 import { esc, displayName } from './util.js';
@@ -353,8 +355,7 @@ function viewSheet() {
   <div class="actions noprint">
     ${btn('dice-open', '🎲 Tira i dadi', `data-val="${esc(ch.id)}"`)}
     ${btn('powers-open', 'Schede dei poteri', `data-val="${esc(ch.id)}"`)}
-    ${btn('pdf:illustrata', 'PDF illustrato', 'class="primary"')}
-    ${btn('pdf:stampa', 'PDF da stampa')}
+    ${btn('pdf', 'Salva PDF', 'class="primary"')}
     ${btn('export', 'Esporta JSON')}
     ${btn('duplicate', 'Duplica')}
     ${btn('delete', 'Elimina', 'class="danger"')}
@@ -542,11 +543,18 @@ const actions = {
   pick18: (v, ch) => { if (ch.heritage.pick !== Number(v)) { ch.heritage.pick = Number(v); resetHeritageDetails(ch.heritage); } },
   rollsub: (_, ch) => { resetHeritageDetails(ch.heritage); ch.heritage.sub = d10(); },
   mode10: (v, ch) => { Object.assign(ch.heritage, { mode10: v, item: '', down: '', up: '' }); },
-  pdf: (_, ch, style) => printSheet(ch, style),
+  pdf: async (_, ch) => {
+    const style = await choosePdfStyle();
+    if (style) await savePdfSheet(ch, style, displayName(ch));
+  },
+  print: async (_, ch) => {
+    const style = await choosePdfStyle('Quale scheda vuoi stampare?');
+    if (style) await printSheet(ch, style);
+  },
   back: () => history.back(),
   forward: () => history.forward(),
   'powers-open': (v) => { cards.openFor(v); go('powers'); },
-  powers: (_, ch, arg) => { cards.act(arg); if (arg === 'all' || arg === 'none') render(); },
+  powers: (_, ch, arg) => { cards.act(arg); if (arg !== 'pdf') render(); },
   'dice-open': (v) => { roller.openFor(v); go('dice'); },
   dice: (v, _, arg) => { roller.act(arg, v); render(); },
   export: (_, ch) => download(`${displayName(ch).replace(/\s+/g, '-')}.json`, [ch]),
@@ -560,7 +568,7 @@ const actions = {
 };
 
 // Azioni che cambiano vista o non toccano il personaggio: si gestiscono da sole.
-const SELF_RENDERING = new Set(['new-guided', 'new-random', 'open', 'home', 'sheet', 'edit', 'fix', 'goto', 'prev', 'next', 'duplicate', 'delete', 'pdf', 'export', 'export-one', 'export-all', 'dice', 'dice-open', 'powers', 'powers-open', 'back', 'forward']);
+const SELF_RENDERING = new Set(['new-guided', 'new-random', 'open', 'home', 'sheet', 'edit', 'fix', 'goto', 'prev', 'next', 'duplicate', 'delete', 'pdf', 'print', 'export', 'export-one', 'export-all', 'dice', 'dice-open', 'powers', 'powers-open', 'back', 'forward']);
 
 function onClick(ev) {
   const el = ev.target.closest('[data-act]');

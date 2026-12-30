@@ -33,8 +33,12 @@ function model(ch) {
 const pips = (n, total = 5) => `<span class="pips">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'full' : ''}"></i>`).join('')}</span>`;
 const boxes = (n) => `<span class="boxes">${'<i></i>'.repeat(n)}</span>`;
 
-const skillBlocks = (r) => Object.entries(SKILL_GROUPS).map(([group, list]) => `
-  <div class="skill-group"><h4>${group}</h4>${list.map((s) => `<div class="skill ${r.skills[s] ? '' : 'zero'}"><span>${s}</span>${pips(r.skills[s])}</div>`).join('')}</div>`).join('');
+// Tre colonne esplicite: le colonne CSS non sono supportate da html2canvas.
+function skillBlocks(r) {
+  const blocks = Object.entries(SKILL_GROUPS).map(([group, list]) => `
+    <div class="skill-group"><h4>${group}</h4>${list.map((s) => `<div class="skill ${r.skills[s] ? '' : 'zero'}"><span>${s}</span>${pips(r.skills[s])}</div>`).join('')}</div>`);
+  return [[0, 1], [2, 3], [4]].map((column) => `<div>${column.map((i) => blocks[i] || '').join('')}</div>`).join('');
+}
 
 const gearTables = (m) => `
   ${m.weapons.length ? `<table><thead><tr><th>Arma</th><th>Abilità</th><th>Raggio</th><th>Danni</th><th>Let.</th><th>Impugnatura</th><th>Qualità</th></tr></thead>
@@ -132,20 +136,19 @@ function economy(m) {
 // ---------- versione illustrata ----------
 const RING_COLORS = { Aria: '#6b5b95', Terra: '#5a7436', Fuoco: '#a83c22', Acqua: '#27647f', Vuoto: '#3b3431' };
 
+// Il testo sta in HTML e non nell'SVG, così usa i font dell'app anche nel PDF generato.
 function ringStar(r) {
   const order = ['Vuoto', 'Fuoco', 'Acqua', 'Terra', 'Aria'];
   const pts = order.map((n, i) => {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
     return [n, 160 + 104 * Math.cos(a), 150 + 104 * Math.sin(a)];
   });
-  return `<svg class="ring-star" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg">
+  const at = (v, total) => `${((v / total) * 100).toFixed(2)}%`;
+  return `<div class="ring-star"><svg viewBox="0 0 320 300" width="295" height="276" xmlns="http://www.w3.org/2000/svg">
     <circle cx="160" cy="150" r="104" fill="none" stroke="#b08d4c" stroke-width="1.5"/>
     <polygon points="${[0, 2, 4, 1, 3].map((i) => `${pts[i][1].toFixed(1)},${pts[i][2].toFixed(1)}`).join(' ')}" fill="none" stroke="#b08d4c" stroke-width="1" opacity=".6"/>
-    ${pts.map(([n, x, y]) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
-      <circle r="42" fill="#fbf5e6" stroke="${RING_COLORS[n]}" stroke-width="6"/>
-      <text y="6" text-anchor="middle" class="ring-value" fill="${RING_COLORS[n]}">${r.rings[n]}</text>
-      <text y="25" text-anchor="middle" class="ring-name" fill="${RING_COLORS[n]}">${n}</text></g>`).join('')}
-  </svg>`;
+  </svg>${pts.map(([n, x, y]) => `<div class="node" style="left:${at(x, 320)};top:${at(y, 300)};color:${RING_COLORS[n]};border-color:${RING_COLORS[n]}">
+    <b>${r.rings[n]}</b><span>${n}</span></div>`).join('')}</div>`;
 }
 
 const page = (m, body, n, total) => `<section class="page">
@@ -197,10 +200,9 @@ const PAGE_CSS = {
 function fitPages(root) {
   for (const body of root.querySelectorAll('.page-body')) {
     let scale = 1;
-    body.style.zoom = '';
     while (scale > 0.6 && body.scrollHeight > body.clientHeight + 1) {
       scale -= 0.03;
-      body.style.zoom = scale.toFixed(2);
+      Object.assign(body.style, { right: 'auto', width: `${186 / scale}mm`, height: `${265 / scale}mm`, transformOrigin: 'top left', transform: `scale(${scale})` });
     }
   }
 }
@@ -256,9 +258,4 @@ export async function buildPowers(list, style, name) {
     : `<article class="eco"><section class="eco-powers only"><h3>Schede dei poteri — ${esc(name)}</h3><div>${list.map(card).join('')}</div></section></article>`;
   await fontsReady();
   if (style === 'illustrata') paginatePowers(root, m);
-}
-
-export async function printPowers(list, style, name) {
-  await buildPowers(list, style, name);
-  openPrintDialog(`${name} - poteri ${style}`);
 }
