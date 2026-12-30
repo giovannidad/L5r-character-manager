@@ -1,5 +1,9 @@
 # Modifiche
 
+## 1.6.0 — 30 dicembre 2026
+
+- Dadi ridisegnati come solidi unici (WebGL), con spigoli smussati, riflessi e simboli incisi.
+
 ## 1.5.0 — 30 dicembre 2026
 
 - Dadi 3D con spigoli arrotondati, sfumature e ombre.

@@ -26,6 +26,7 @@ JavaScript senza build; uniche librerie incluse, jsPDF e html2canvas. Servono No
 | `app/js/header.js` | barra in alto e menu |
 | `app/js/pdf-export.js`, `pdf-choice.js` | creazione e salvataggio del file PDF |
 | `app/vendor/` | jsPDF e html2canvas (MIT) |
+| `app/js/dice-gl.js` | geometria e disegno dei dadi 3D |
 | `app/js/texts.js` | descrizioni importate dall'utente |
 | `app/js/logo.js`, `app/js/splash.js` | logo, avvio e ricerca aggiornamenti |
 | `tools/` | versione ed estrazione dei testi |

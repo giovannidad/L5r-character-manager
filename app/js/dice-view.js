@@ -1,6 +1,6 @@
 // Schermata del tiro dei dadi.
 import * as dice from './dice.js';
-import { dieHtml, rollAcross, symbolSvg, faceName } from './dice3d.js';
+import { dieHtml, paintDice, rollAcross, symbolSvg, faceName } from './dice3d.js';
 import { SKILL_GROUPS } from './data.js';
 import { compute } from './engine.js';
 import * as store from './store.js';
@@ -149,6 +149,7 @@ export function set(key, value) {
 
 /** Dopo il ridisegno: lancia l'animazione dei dadi appena tirati. */
 export function animate(root) {
+  paintDice(root);
   if (state.fresh.length) rollAcross(state.fresh, root);
   state.fresh = [];
 }
