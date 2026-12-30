@@ -1,0 +1,17 @@
+{
+  "name": "l5r-character-manager",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "homepage": "https://giovannidad.github.io/L5r-character-manager/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/giovannidad/L5r-character-manager.git"
+  },
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs",
+    "testi": "python3 tools/estrai-testi.py",
+    "release": "python3 tools/release.py",
+    "start": "python3 tools/release.py && python3 -m http.server 4173 --directory app"
+  }
+}

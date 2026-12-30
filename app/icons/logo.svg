@@ -1,0 +1,7 @@
+<svg viewBox="0 0 200 200" width="512" height="512" role="img" aria-label="Samurai L5A" xmlns="http://www.w3.org/2000/svg">
+    
+    <circle cx="100" cy="100" r="89" fill="none" stroke="#8e2323" stroke-width="7"/>
+    <g class="logo-enso"><circle cx="100" cy="100" r="78" fill="none" stroke="#c9a45c" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="84 16" transform="rotate(-70 100 100)"/></g>
+    <circle class="logo-ring" style="--i:0" cx="100.0" cy="67.0" r="27" pathLength="100" fill="none" stroke="#e9dfc9" stroke-width="6.5"/><circle class="logo-ring" style="--i:1" cx="131.4" cy="89.8" r="27" pathLength="100" fill="none" stroke="#d96a4a" stroke-width="6.5"/><circle class="logo-ring" style="--i:2" cx="119.4" cy="126.7" r="27" pathLength="100" fill="none" stroke="#4f97b8" stroke-width="6.5"/><circle class="logo-ring" style="--i:3" cx="80.6" cy="126.7" r="27" pathLength="100" fill="none" stroke="#7d9e54" stroke-width="6.5"/><circle class="logo-ring" style="--i:4" cx="68.6" cy="89.8" r="27" pathLength="100" fill="none" stroke="#8f7cc0" stroke-width="6.5"/>
+    <circle class="logo-sun" cx="100" cy="100" r="10" fill="#c73a2e" stroke="#c9a45c" stroke-width="2"/>
+  </svg>

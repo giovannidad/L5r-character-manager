@@ -1,0 +1,59 @@
+// Offline: l'app parte dalla cache. Un nuovo VERSION installa la versione nuova (vedi splash.js).
+// VERSION e ASSETS sono generati da tools/release.py
+const VERSION = 'b9ea23db';
+const ASSETS = [
+  './',
+  'fonts/NOTICE.txt',
+  'fonts/eb-garamond-400-latin-ext.woff2',
+  'fonts/eb-garamond-400-latin.woff2',
+  'fonts/eb-garamond-400i-latin-ext.woff2',
+  'fonts/eb-garamond-400i-latin.woff2',
+  'fonts/eb-garamond-600-latin-ext.woff2',
+  'fonts/eb-garamond-600-latin.woff2',
+  'fonts/fonts.css',
+  'fonts/yuji-syuku-400-latin-ext.woff2',
+  'fonts/yuji-syuku-400-latin.woff2',
+  'guida.html',
+  'icons/icon-180.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/logo.svg',
+  'index.html',
+  'js/data-lists.js',
+  'js/data.js',
+  'js/engine.js',
+  'js/flavor.js',
+  'js/gear.js',
+  'js/logo.js',
+  'js/print.js',
+  'js/random.js',
+  'js/splash.js',
+  'js/store.js',
+  'js/texts.js',
+  'js/ui.js',
+  'manifest.webmanifest',
+  'print.css',
+  'styles.css',
+  'js/version.js',
+];
+const CACHE = `l5r-${VERSION}`;
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE)
+    .then((c) => c.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('l5r-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  e.respondWith(caches.open(CACHE)
+    .then((c) => c.match(e.request, { ignoreSearch: true }))
+    .then((hit) => hit || fetch(e.request)));
+});

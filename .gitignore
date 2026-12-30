@@ -1,0 +1,8 @@
+# materiale protetto e file locali: non pubblicare
+assets/
+testi-manuale.json
+anteprime/
+*.pdf
+.claude/
+.DS_Store
+node_modules/

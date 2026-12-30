@@ -1,0 +1,16 @@
+{
+  "name": "L5A – Creatore di samurai",
+  "short_name": "Samurai L5A",
+  "description": "Creazione guidata e casuale di personaggi per La Leggenda dei Cinque Anelli GdR",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1f1512",
+  "theme_color": "#7a1f1f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

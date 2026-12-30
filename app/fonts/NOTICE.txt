@@ -1,0 +1,4 @@
+Font in questa cartella, distribuiti con SIL Open Font License 1.1 (https://openfontlicense.org):
+- Yuji Syuku, copyright The Yuji Project Authors
+- EB Garamond, copyright The EB Garamond Project Authors
+Scaricati da Google Fonts.
