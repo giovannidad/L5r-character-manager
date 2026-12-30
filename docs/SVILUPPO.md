@@ -28,6 +28,7 @@ JavaScript senza build; uniche librerie incluse, jsPDF e html2canvas. Servono No
 | `app/vendor/` | jsPDF e html2canvas (MIT) |
 | `app/js/dice-gl.js` | geometria e disegno dei dadi 3D |
 | `app/js/whats-new.js`, `changes.js` | finestra delle novità (`changes.js` è generato da CHANGELOG.md) |
+| `app/js/booklet.js`, `portrait.js` | fascicolo del personaggio e ritratto |
 | `app/js/texts.js` | descrizioni importate dall'utente |
 | `app/js/logo.js`, `app/js/splash.js` | logo, avvio e ricerca aggiornamenti |
 | `tools/` | versione ed estrazione dei testi |

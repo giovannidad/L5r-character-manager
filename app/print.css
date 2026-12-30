@@ -113,3 +113,134 @@
   body > *:not(#print) { display: none !important; }
   #print { position: static; }
 }
+
+/* ---- fascicolo del personaggio (si appoggia allo stile illustrato) ---- */
+#print.fascicolo { --clan: #5a4636; font-family: Avenir, "Avenir Next", "Nunito Sans", sans-serif; font-size: 10pt; color: #231c18; }
+.fascicolo .page { background: radial-gradient(ellipse at 50% 30%, #fbf8f0 0%, #f1ebdd 70%, #e3dbc8 100%); }
+.fascicolo .frame { inset: 0 auto 0 0; width: 8mm; border: 0; border-right: 1.2mm solid #d8c9a0; background: var(--clan); }
+.fascicolo .frame::after { display: none; }
+.fascicolo .page-body { left: 16mm; right: 10mm; top: 10mm; height: 270mm; }
+.fascicolo .page footer { left: 16mm; right: 10mm; bottom: 7mm; }
+#print.fascicolo .brush, #print.fascicolo h3, #print.fascicolo .slim h2 { font-family: "Yuji Syuku", "Linux Biolinum", serif; font-weight: 400; color: var(--clan); }
+#print.fascicolo h2.brush { font-size: 27pt; line-height: 1.2; text-align: center; margin-bottom: 4mm; }
+#print.fascicolo h3 { font-size: 14pt; margin: 3.5mm 0 2mm; }
+#print.fascicolo h3::after { background: linear-gradient(90deg, var(--clan), transparent); }
+#print.fascicolo h4 { font-family: "Linux Biolinum", "EB Garamond", serif; font-weight: 700; color: var(--clan); }
+
+.fascicolo .band { display: block; }
+.brushstroke { position: absolute; left: 0; top: 0; z-index: -1; display: block; }
+#print.fascicolo .brush { font-family: "Rancho", "Yuji Syuku", serif; font-weight: 400; letter-spacing: 0; }
+.fascicolo .art, .fascicolo .sh-hero { position: absolute; background-size: cover; background-position: center 18%; }
+.fascicolo .art { inset: 0; }
+.fascicolo .art.none, .fascicolo .sh-hero.none { display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, #2a201c, var(--clan)); }
+
+/* copertina */
+.cover-left { position: absolute; left: 0; top: 0; }
+.cover-left .brushstroke, .back-right .brushstroke { position: static; }
+.cover-name, .cover-title, .cover-sub { z-index: 0; color: #fff; text-align: center; }
+.cover-name { position: absolute; right: 4mm; top: -4mm; width: 230px; height: 700px; }
+#print.fascicolo .cover-name .name { font-family: "Rancho", "Yuji Syuku", serif; font-weight: 400; letter-spacing: 0; line-height: 1.05; padding: 16mm 22px 5mm; }
+#print.fascicolo .kanji { font-family: "Yuji Syuku Kanji", "Klee", "YuKyokasho Yoko", "Hiragino Mincho ProN", "Yu Mincho", serif; line-height: 1.12; }
+.kanji span { display: block; } .kanji i { display: block; height: 5mm; }
+.cover-name .emblem { display: flex; justify-content: center; margin-top: 6mm; }
+.cover-title { position: absolute; right: -14px; bottom: 26mm; width: 730px; height: 120px; display: flex; align-items: center; justify-content: center; }
+#print.fascicolo .cover-title .role { font-family: "Rancho", "Yuji Syuku", serif; font-weight: 400; letter-spacing: 0; font-size: 33pt; line-height: 1.3; padding-left: 14px; }
+.cover-sub { position: absolute; right: -14px; bottom: 11mm; width: 660px; height: 66px; display: flex; align-items: center; justify-content: center; color: var(--clan); }
+.cover-sub p { font-family: "Linux Biolinum", serif; font-weight: 700; font-size: 11.5pt; text-transform: uppercase; letter-spacing: .04em; padding-left: 14px; }
+
+/* pagine di testo */
+.flourish { display: block; margin: 0 auto 2mm; }
+#print.fascicolo h2.brush { font-size: 32pt; letter-spacing: 0; }
+.intro { text-align: justify; font-size: 12pt; line-height: 1.45; }
+.ready { margin: 4mm 0; padding: 3mm 5mm 4mm; border: 1.2pt solid var(--clan); border-bottom-width: 3pt; background: #ffffff80; text-align: center; }
+#print.fascicolo .ready h5 { font: 700 14pt "Quattrocento", "Linux Biolinum", serif; font-variant: small-caps; color: var(--clan); margin: 0 0 1mm; }
+.prose { display: flex; gap: 8mm; }
+.prose > div { flex: 1; min-width: 0; }
+#print.fascicolo .prose h4 { font-size: 20pt; letter-spacing: 0; font-weight: 400; text-align: center; margin: 4mm 0 1.5mm; }
+#print.fascicolo .prose p { margin-bottom: 2mm; text-align: justify; font-size: 11.5pt; line-height: 1.45; }
+#print.fascicolo .prose .motto { text-align: center; font-weight: 800; margin-bottom: 1mm; }
+.howto-cols ol { margin: 0; padding-left: 5mm; font-size: 9.5pt; }
+.howto-cols .numbers { list-style: none; margin: 0; padding: 0; font-size: 9pt; }
+.numbers li { display: flex; gap: 2mm; margin-bottom: 1mm; }
+.numbers em, .statbox h5 em { flex: none; width: 17px; height: 17px; border-radius: 50%; background: var(--clan); color: #fff; font: 800 9px/17px Avenir, "Nunito Sans", sans-serif; text-align: center; }
+
+/* scheda */
+.sheet-page .sh-hero { left: 0; top: 34mm; width: 62mm; height: 84mm; }
+.sheet-page .sh-hero.none { left: 4mm; width: 54mm; border-radius: 4px; }
+.who { position: absolute; left: 6mm; top: 6mm; width: 44mm; }
+.who small { display: block; font-size: 7.5pt; text-transform: uppercase; }
+#print.fascicolo .who p { font-size: 17pt; line-height: 1.15; color: var(--clan); margin-bottom: 1mm; }
+.rings-title { position: absolute; left: 46mm; top: 5mm; width: 64mm; text-align: center; font-weight: 800; font-size: 10.5pt; text-transform: uppercase; border-bottom: 1.5pt solid #6d6a5c; }
+.ring-cluster { position: absolute; left: 49mm; top: 12mm; width: 232px; height: 240px; }
+.ring-cluster.own img, .ring-cluster.own b, .ring-cluster.own span { position: absolute; }
+.ring-cluster.own b { width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; border: 2px solid #b9b6a3; color: #f4efe2; text-align: center; font: 700 22px/38px "Quattrocento", "Linux Biolinum", serif; }
+.ring-cluster.own span { width: 60px; text-align: center; font: 700 11px "Quattrocento", "Linux Biolinum", serif; }
+.approach-row img.seal, .stances img.seal { display: block; }
+.ring-at { position: absolute; width: 84px; height: 84px; }
+.ring-at .seal { display: block; }
+.ring-at b { position: absolute; left: 26px; top: 56px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 1.5px solid #3a302a; box-sizing: border-box; text-align: center; font: 700 18px/29px "Quattrocento", "Linux Biolinum", serif; }
+.ring-at span { position: absolute; left: 0; top: -2px; width: 84px; text-align: center; font: 800 7.5px Avenir, "Nunito Sans", sans-serif; color: #fff; text-transform: uppercase; }
+.panels { position: absolute; left: 112mm; right: 4mm; top: 4mm; display: flex; flex-direction: column; gap: 2mm; }
+.trio, .duo { display: flex; gap: 2mm; }
+.statbox { flex: 1; min-width: 0; height: 23mm; background: #d9ddd2; border: .6pt solid #9aa292; }
+.duo .statbox:last-child { flex: 2.05; }
+#print.fascicolo .statbox h5 { position: relative; margin: 0; padding: .6mm 1mm; background: #9aa292; color: #fff; font-size: 6.8pt; font-weight: 800; text-align: center; text-transform: uppercase; }
+.statbox h5 em { position: absolute; right: -4px; top: -4px; font-style: normal; }
+.statbox > div { position: relative; margin: 1.2mm; height: 16mm; background: #ffffffc0; text-align: center; overflow: hidden; }
+.statbox b { display: block; font: 700 17pt/1.2 "Quattrocento", "Linux Biolinum", serif; color: #6b3f36; }
+.statbox.center b { line-height: 11mm; }
+.statbox i { position: absolute; right: 30%; top: 1mm; font: 400 18pt/1 "Linux Biolinum", serif; font-style: normal; color: #6b3f36; }
+#print.fascicolo .statbox.center i ~ small { position: absolute; left: 0; right: 0; bottom: 0; }
+.statbox small { display: block; font-size: 6pt; text-transform: uppercase; color: #4d473c; }
+.statbox.center > div > small:only-child { padding-top: 12mm; }
+.fascicolo .statbox .boxes { display: flex; justify-content: center; gap: 1px; }
+.fascicolo .statbox .boxes i { position: static; width: 6px; height: 6px; border: .6pt solid #6b3f36; border-radius: 1px; }
+#print.fascicolo .statbox p { font-size: 6.8pt; line-height: 1.3; padding: .8mm 1mm; }
+#print.fascicolo h5.area { margin: 0 0 1.5mm; font-size: 9.5pt; font-weight: 800; text-align: center; text-transform: uppercase; color: #55524a; }
+.skill-area { position: absolute; left: 5mm; top: 108mm; width: 125mm; }
+.skills-block { display: flex; gap: 2px; }
+.skills-block .side { flex: none; display: block; }
+.rows { flex: 1; min-width: 0; }
+.head, .sk-row { display: flex; justify-content: space-between; align-items: center; height: 17.6px; box-sizing: border-box; white-space: nowrap; overflow: hidden; }
+.head { background: var(--clan); color: #fff; font-size: 7.8pt; font-weight: 800; text-transform: uppercase; }
+.alt .head { filter: none; opacity: .82; }
+.head span { padding: 0 4px; }
+.sk-row { border-bottom: .6pt solid #c3bba6; font-size: 7.6pt; background: #ffffff70; }
+.sk-row > span:first-child { padding-left: 4px; overflow: hidden; }
+.sk-row > span:last-child { flex: none; width: 66px; display: flex; align-items: center; gap: 1px; white-space: pre; }
+.approach-area { position: absolute; left: 134mm; right: 4mm; top: 108mm; }
+.approach-row { display: flex; gap: 2mm; padding: 1mm 0; border-bottom: .6pt solid #c3bba6; }
+.approach-row .seal, .stances .seal { flex: none; }
+.approach-row > div { flex: 1; min-width: 0; }
+#print.fascicolo .approach-row p { display: flex; justify-content: space-between; font-size: 8.4pt; }
+.approach-row p span { display: flex; align-items: center; gap: 1px; white-space: pre; }
+.approach-row i { display: block; font-size: 8pt; }
+.stances { margin-top: 3mm; padding: 2mm 3mm; background: #d9ddd2; border: .6pt solid #9aa292; }
+#print.fascicolo .stances h5 { margin: 0 0 1mm; font: 700 12.5pt "Quattrocento", "Linux Biolinum", serif; font-variant: small-caps; text-align: center; color: var(--clan); border-bottom: 1pt solid var(--clan); }
+#print.fascicolo .stances p { display: flex; gap: 2mm; margin-top: 1.5mm; font-size: 8pt; line-height: 1.3; }
+.legend-band { position: absolute; left: 0; bottom: -4px; width: 794px; height: 112px; z-index: 0; display: flex; gap: 8px; align-items: center; padding: 8px 18px 0; box-sizing: border-box; color: #fff; }
+.dice-key { display: flex; gap: 8px; text-align: center; font-size: 7pt; font-weight: 800; }
+.key { flex: 1; display: flex; gap: 6px; min-width: 0; }
+.key .symbol { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--clan); display: flex; align-items: center; justify-content: center; }
+#print.fascicolo .key p { font-size: 7pt; line-height: 1.3; }
+
+/* retro */
+.back-right { position: absolute; right: 0; top: 0; }
+.back-right .brushstroke { display: block; }
+.fascicolo .back .page-body { left: 14mm; right: 32mm; top: 12mm; height: 275mm; }
+.seal-top { display: flex; justify-content: center; margin: 6mm 0 4mm; }
+#print.fascicolo .back h2.brush { font-size: 23pt; }
+#print.fascicolo .back h2.small-title { font-size: 19pt; margin-top: 2mm; }
+#print.fascicolo .tale p { font-size: 10.5pt; line-height: 1.4; margin-bottom: 2mm; text-align: justify; }
+.fascicolo .dx-card { border-color: #c9bb99; border-left: 4px solid var(--c, var(--clan)); background: #ffffffb0; }
+#print.fascicolo .dx-card b { font-family: "Linux Biolinum", serif; font-size: 11pt; }
+#print.fascicolo th { background: var(--clan); color: #fff; font-size: 8pt; }
+#print.fascicolo td { font-size: 8.5pt; }
+.fascicolo .scroll-box { border-left-color: var(--clan); }
+.fascicolo .slim { border-bottom-color: var(--clan); }
+#print.fascicolo .pcard { border-color: #c9bb99; border-left: 4px solid var(--clan); background: #ffffffb0; }
+#print.fascicolo .pcard h4 { font-size: 11.5pt; }
+#print.fascicolo .pcard p { font-size: 9pt; }
+
+/* il ritratto sfuma nella pergamena */
+.fade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(246,242,231,0) 62%, #f4efe2), linear-gradient(180deg, rgba(243,238,225,0) 68%, #f0eadb); }

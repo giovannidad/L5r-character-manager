@@ -1,6 +1,16 @@
 // Generato da tools/release.py a partire da CHANGELOG.md
 export const CHANGES = [
  {
+  "version": "1.8.0",
+  "date": "30 dicembre 2026",
+  "items": [
+   "Ritratto del personaggio: si sceglie dalla scheda e resta sul dispositivo.",
+   "Nuovo \"Fascicolo\": copertina col ritratto e banner sfumati nei colori del clan, benvenuto, scheda con riquadri numerati, pagina di gioco, schede dei poteri e retro con la storia.",
+   "Stemmi originali per i sette clan e simboli dei cinque anelli; con «Importa JSON» si possono caricare i propri, che restano sul dispositivo.",
+   "Nome in kanji sulla copertina: proposto in automatico e modificabile dalla scheda."
+  ]
+ },
+ {
   "version": "1.7.1",
   "date": "30 dicembre 2026",
   "items": [

@@ -1,5 +1,12 @@
 # Modifiche
 
+## 1.8.0 — 30 dicembre 2026
+
+- Ritratto del personaggio: si sceglie dalla scheda e resta sul dispositivo.
+- Nuovo "Fascicolo": copertina col ritratto e banner sfumati nei colori del clan, benvenuto, scheda con riquadri numerati, pagina di gioco, schede dei poteri e retro con la storia.
+- Stemmi originali per i sette clan e simboli dei cinque anelli; con «Importa JSON» si possono caricare i propri, che restano sul dispositivo.
+- Nome in kanji sulla copertina: proposto in automatico e modificabile dalla scheda.
+
 ## 1.7.1 — 30 dicembre 2026
 
 - Lanci più casuali: i dadi partono da lati diversi, con percorsi, rotazioni e posizioni finali sempre differenti.

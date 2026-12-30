@@ -1,5 +1,5 @@
-// Chiede quale PDF salvare: risponde 'illustrata', 'stampa' oppure null se si annulla.
-export function choosePdfStyle(title = 'Quale PDF vuoi salvare?') {
+// Chiede quale PDF salvare: risponde 'illustrata', 'fascicolo', 'stampa' oppure null se si annulla.
+export function choosePdfStyle(title = 'Quale PDF vuoi salvare?', { booklet = false } = {}) {
   return new Promise((resolve) => {
     document.getElementById('pdf-choice')?.remove();
     const dialog = document.createElement('dialog');
@@ -8,6 +8,7 @@ export function choosePdfStyle(title = 'Quale PDF vuoi salvare?') {
     dialog.innerHTML = `<form method="dialog">
       <h2 id="pdf-choice-title">${title}</h2>
       <button value="illustrata" class="primary"><b>Illustrato</b><small>A colori, su pergamena</small></button>
+      ${booklet ? '<button value="fascicolo"><b>Fascicolo</b><small>Copertina col ritratto, storia e scheda</small></button>' : ''}
       <button value="stampa"><b>Per la stampa</b><small>Bianco e nero, con spazi da compilare</small></button>
       <button value="">Annulla</button>
     </form>`;

@@ -15,7 +15,7 @@ export function newCharacter(id = String(Date.now())) {
     q13: { mode: '', trait: '', skill: '' }, notes: {},
     q16Item: '', q17Skill: '',
     heritage: { rolls: [], pick: null, sub: null, item: '', qualities: [], technique: '', mode10: '', down: '', up: '' },
-    familyName: '', name: '', redirect: {}, texts: {},
+    familyName: '', name: '', portrait: '', kanji: '', redirect: {}, texts: {},
   };
 }
 

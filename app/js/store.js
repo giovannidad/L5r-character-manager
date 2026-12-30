@@ -1,5 +1,6 @@
 // Persistenza locale dei personaggi (localStorage).
 import { newCharacter } from './engine.js';
+import { isPortrait } from './portrait.js';
 
 const KEY = 'l5r.characters';
 let memory = []; // ripiego se lo storage non è disponibile
@@ -15,7 +16,7 @@ export function all() {
 
 function write(list) {
   memory = list;
-  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* modalità privata o quota piena */ }
+  try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch { return false; /* modalità privata o quota piena */ }
 }
 
 export const get = (id) => all().find((c) => c.id === id) || null;
@@ -24,7 +25,7 @@ export function put(ch) {
   const list = all();
   const i = list.findIndex((c) => c.id === ch.id);
   if (i < 0) list.unshift(ch); else list[i] = ch;
-  write(list);
+  return write(list);
 }
 
 export const remove = (id) => write(all().filter((c) => c.id !== id));
@@ -50,6 +51,7 @@ export function importJson(text) {
   const existing = new Set(all().map((c) => c.id));
   items.forEach((c, i) => {
     const ch = merge(newCharacter(), c);
+    if (!isPortrait(ch.portrait)) ch.portrait = '';
     ch.id = /^\w+$/.test(ch.id) && !existing.has(ch.id) ? ch.id : `${Date.now()}${i}`;
     existing.add(ch.id);
     put(ch);

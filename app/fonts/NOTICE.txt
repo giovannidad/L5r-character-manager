@@ -2,3 +2,9 @@ Font in questa cartella, distribuiti con SIL Open Font License 1.1 (https://open
 - Yuji Syuku, copyright The Yuji Project Authors
 - EB Garamond, copyright The EB Garamond Project Authors
 Scaricati da Google Fonts.
+
+- Nunito Sans, copyright The Nunito Sans Project Authors (Google Fonts)
+- Linux Biolinum, copyright Philipp H. Poll, progetto Libertine Open Fonts (CTAN)
+- Quattrocento, copyright Pablo Impallari, Igino Marini, Brenda Gallo (Google Fonts, SIL Open Font License 1.1)
+- Yuji Syuku, sottoinsieme con i soli kanji dei nomi generati dall'app (Google Fonts, SIL Open Font License 1.1)
+- Rancho, di Sideshow (Google Fonts), distribuito con licenza Apache 2.0: testo in LICENSE-rancho-apache.txt

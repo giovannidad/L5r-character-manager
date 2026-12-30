@@ -3,6 +3,7 @@ import { RINGS, SKILL_GROUPS } from './data.js';
 import { WEAPONS, ARMOR } from './gear.js';
 import { compute, getSchool, getHeritage } from './engine.js';
 import { logoSvg } from './logo.js';
+import { booklet } from './booklet.js';
 import { powers } from './texts.js';
 import { esc, displayName } from './util.js';
 
@@ -66,6 +67,12 @@ const cardHead = (p, more) => `<header><h4>${esc(p.name)}${more ? ' <i>(segue)</
 const NO_TEXT = ['Descrizione non caricata: consulta il manuale alla pagina indicata.'];
 const card = (p) => `<div class="pcard">${cardHead(p)}${(p.paras || NO_TEXT).map(paraHtml).join('')}</div>`;
 
+/** Numera le pagine che hanno il piè di pagina (copertina e retro non ce l'hanno). */
+const number = (pages) => pages.forEach((el, i) => {
+  const slot = el.querySelector('footer span:last-child');
+  if (slot) slot.textContent = `${i + 1} / ${pages.length}`;
+});
+
 /** Impagina le schede illustrate in due colonne, spezzando le descrizioni lunghe tra colonne e pagine. */
 function paginatePowers(root, m) {
   let column = null;
@@ -100,7 +107,7 @@ function paginatePowers(root, m) {
     }
   }
   const pages = root.querySelectorAll('.page');
-  pages.forEach((el, i) => { el.querySelector('footer span:last-child').textContent = `${i + 1} / ${pages.length}`; });
+  number(pages);
 }
 
 // ---------- versione da stampa ----------
@@ -158,7 +165,7 @@ const page = (m, body, n, total) => `<section class="page">
 </section>`;
 
 const title = (t) => `<h3><span>${t}</span></h3>`;
-const slim = (m) => `<header class="slim">${logoSvg({ size: 44, disc: false })}<div><h2>${esc(m.name)}</h2><p>${identity(m)}</p></div></header>`;
+const slim = (m) => `<header class="slim">${m.icon || logoSvg({ size: 44, disc: false })}<div><h2>${esc(m.name)}</h2><p>${identity(m)}</p></div></header>`;
 
 function deluxe(m) {
   const { r } = m;
@@ -191,7 +198,10 @@ function deluxe(m) {
   return pages.map((body, i) => page(m, body, i + 1, pages.length)).join('');
 }
 
+const fascicleKit = { ringStar, abilityText, gearTables, kinds: KIND, ringColors: RING_COLORS };
+
 const PAGE_CSS = {
+  fascicolo: '@page { size: A4; margin: 0; }',
   stampa: '@page { size: A4; margin: 11mm; }',
   illustrata: '@page { size: A4; margin: 0; }',
 };
@@ -199,10 +209,11 @@ const PAGE_CSS = {
 /** Riduce il corpo del testo nelle pagine illustrate che traboccano. */
 function fitPages(root) {
   for (const body of root.querySelectorAll('.page-body')) {
+    const { offsetWidth: width, offsetHeight: height } = body;
     let scale = 1;
     while (scale > 0.6 && body.scrollHeight > body.clientHeight + 1) {
       scale -= 0.03;
-      Object.assign(body.style, { right: 'auto', width: `${186 / scale}mm`, height: `${265 / scale}mm`, transformOrigin: 'top left', transform: `scale(${scale})` });
+      Object.assign(body.style, { right: 'auto', width: `${width / scale}px`, height: `${height / scale}px`, transformOrigin: 'top left', transform: `scale(${scale})` });
     }
   }
 }
@@ -213,13 +224,13 @@ async function prepare(style) {
   let css = document.getElementById('page-style');
   if (!css) { css = document.createElement('style'); css.id = 'page-style'; document.head.append(css); }
   css.textContent = PAGE_CSS[style];
-  root.className = style;
+  root.className = style === 'fascicolo' ? 'illustrata fascicolo' : style; // il fascicolo parte dallo stile illustrato
   return root;
 }
 
 async function fontsReady() {
   if (document.fonts) {
-    await Promise.all(['40px "Yuji Syuku"', '16px "EB Garamond"', '600 16px "EB Garamond"', 'italic 16px "EB Garamond"']
+    await Promise.all(['40px "Yuji Syuku"', '40px "Rancho"', '700 16px "Quattrocento"', '40px "Yuji Syuku Kanji"', '16px "Nunito Sans"', '800 16px "Nunito Sans"', '16px "Linux Biolinum"', '700 16px "Linux Biolinum"', '16px "EB Garamond"', '600 16px "EB Garamond"', 'italic 16px "EB Garamond"']
       .map((f) => document.fonts.load(f, 'Aōū'))).catch(() => {});
     await document.fonts.ready;
   }
@@ -229,11 +240,20 @@ async function fontsReady() {
 export async function buildPrint(ch, style) {
   const root = await prepare(style);
   const m = model(ch);
-  root.innerHTML = style === 'illustrata' ? deluxe(m) : economy(m);
+  const book = style === 'fascicolo' ? booklet(m, fascicleKit) : null;
+  if (book) {
+    root.style.setProperty('--clan', book.color);
+    m.icon = book.icon; // lo stemma del clan anche sulle schede dei poteri
+  }
+  root.innerHTML = book ? book.front : style === 'illustrata' ? deluxe(m) : economy(m);
   await fontsReady();
-  if (style === 'illustrata') {
+  if (style !== 'stampa') {
     fitPages(root);
     if (m.powers.length) paginatePowers(root, m);
+  }
+  if (book) {
+    root.insertAdjacentHTML('beforeend', book.back);
+    number(root.querySelectorAll('.page'));
   }
   return m.name;
 }

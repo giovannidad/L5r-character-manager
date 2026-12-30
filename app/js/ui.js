@@ -15,6 +15,9 @@ import * as roller from './dice-view.js';
 import './install.js';
 import { choosePdfStyle } from './pdf-choice.js';
 import { savePdfSheet } from './pdf-export.js';
+import { isPortrait, readPortrait } from './portrait.js';
+import { suggestKanji } from './kanji.js';
+import { importSymbols, isSymbolFile } from './symbols.js';
 import { headerHtml } from './header.js';
 import * as cards from './powers-view.js';
 import { esc, displayName } from './util.js';
@@ -330,6 +333,15 @@ function viewSheet() {
       <p class="meta">${esc(school?.name || 'Nessuna scuola')}${roles ? ` · ${roles}` : ''} · Grado 1${ch.gender ? ` · ${ch.gender === 'f' ? 'Donna' : 'Uomo'}` : ''}</p>
     </header>
     ${r.issues.length ? `<div class="warn noprint"><b>Scheda incompleta</b><ul>${r.issues.map((x) => `<li><button type="button" class="link" data-act="fix" data-val="${x.step}">${esc(x.msg)}</button></li>`).join('')}</ul>${btn('complete', '🎲 Completa a caso il resto')}</div>` : ''}
+    <section class="portrait noprint">
+      ${isPortrait(ch.portrait) ? `<img src="${ch.portrait}" alt="Ritratto di ${esc(displayName(ch))}">` : '<p class="meta">Aggiungi un ritratto: diventa la copertina del fascicolo.</p>'}
+      <div class="actions">
+        <label class="button">${isPortrait(ch.portrait) ? 'Cambia ritratto' : 'Scegli ritratto'}<input type="file" accept="image/*" data-portrait hidden></label>
+        ${isPortrait(ch.portrait) ? btn('portrait-remove', 'Rimuovi') : ''}
+      </div>
+      <label class="field">Nome in kanji (copertina del fascicolo)
+        <input data-bind="kanji" value="${esc(ch.kanji || '')}" placeholder="${esc(suggestKanji(ch) || 'per esempio 武士')}" maxlength="12" lang="ja"></label>
+    </section>
     ${ringBar(r)}
     <div class="stats">${Object.entries(r.derived).map(([k, v]) => stat(k, v)).join('')}</div>
     <div class="stats">${stat('Onore', r.honor)}${stat('Gloria', r.glory)}${stat('Status', r.status)}${stat('Koku', r.koku)}</div>
@@ -545,14 +557,15 @@ const actions = {
   rollsub: (_, ch) => { resetHeritageDetails(ch.heritage); ch.heritage.sub = d10(); },
   mode10: (v, ch) => { Object.assign(ch.heritage, { mode10: v, item: '', down: '', up: '' }); },
   pdf: async (_, ch) => {
-    const style = await choosePdfStyle();
+    const style = await choosePdfStyle(undefined, { booklet: true });
     if (style) await savePdfSheet(ch, style, displayName(ch));
   },
   print: async (_, ch) => {
-    const style = await choosePdfStyle('Quale scheda vuoi stampare?');
+    const style = await choosePdfStyle('Quale scheda vuoi stampare?', { booklet: true });
     if (style) await printSheet(ch, style);
   },
   news: () => showChanges(),
+  'portrait-remove': (_, ch) => { ch.portrait = ''; },
   back: () => history.back(),
   forward: () => history.forward(),
   'powers-open': (v) => { cards.openFor(v); go('powers'); },
@@ -623,9 +636,21 @@ $app.addEventListener('change', async (ev) => {
   if (el.dataset.import !== undefined) {
     try {
       const json = await el.files[0].text();
-      alert(texts.isTextFile(json) ? `Caricate ${texts.importTexts(json)} descrizioni.` : `Importati ${store.importJson(json)} personaggi.`);
+      if (isSymbolFile(json)) alert(`Caricati ${importSymbols(json)} simboli.`);
+      else alert(texts.isTextFile(json) ? `Caricate ${texts.importTexts(json)} descrizioni.` : `Importati ${store.importJson(json)} personaggi.`);
     } catch (e) {
       alert(`Importazione non riuscita: ${e.message}`);
+    }
+    render();
+    return;
+  }
+  if (el.dataset.portrait !== undefined && el.files[0]) {
+    try {
+      const previous = state.ch.portrait;
+      state.ch.portrait = await readPortrait(el.files[0]);
+      if (!store.put(state.ch)) { state.ch.portrait = previous; throw new Error('memoria del dispositivo piena'); }
+    } catch (e) {
+      alert(`Non posso usare questa immagine: ${e.message}`);
     }
     render();
     return;
