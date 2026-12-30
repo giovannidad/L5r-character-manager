@@ -11,6 +11,7 @@ Progetto amatoriale non ufficiale. La Leggenda dei Cinque Anelli e i relativi co
 ## Funzioni
 
 - Creazione guidata con le Venti Domande, oppure casuale con filtri per clan, ruolo, genere e rōnin.
+- Tiro dei dadi con dadi 3D: per approccio e abilità, o libero.
 - Scheda PDF illustrata e scheda da stampa in bianco e nero.
 - Schede dei poteri con descrizioni complete, dal proprio manuale.
 - Esportazione e importazione JSON.

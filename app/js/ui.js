@@ -10,6 +10,8 @@ import { runSplash } from './splash.js';
 import { printSheet, buildPrint } from './print.js';
 import { VERSION } from './version.js';
 import * as texts from './texts.js';
+import * as roller from './dice-view.js';
+import './install.js';
 
 const $app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -72,6 +74,9 @@ function viewHome() {
     <p class="kicker">La Leggenda dei Cinque Anelli</p>
     <h1>Creatore di samurai</h1>
   </header>
+  <section class="panel">
+    ${btn('dice-open', '🎲 Tira i dadi', 'class="primary"')}
+  </section>
   <section class="panel">
     <h2>Guidato</h2>
     <p>Il Gioco delle Venti Domande, un passo alla volta. Puoi far scegliere al caso anche solo alcune risposte.</p>
@@ -316,7 +321,7 @@ function viewSheet() {
   const counts = r.equipment.reduce((m, x) => m.set(x, (m.get(x) || 0) + 1), new Map());
   const weapons = WEAPONS.filter((w) => r.equipment.some((e) => e === w.name || e.startsWith(`${w.name} (`)));
   const armors = ARMOR.filter((a) => r.equipment.some((e) => e === a.name || e.startsWith(`${a.name} (`)));
-  const texts = [
+  const story = [
     ['Signore', 'lord'], ['Giri', 'giri'], ['Ninjō', 'ninjo'], ['Rapporto col clan', 'q7'], ['Bushidō', 'q8'], ['Traguardo', 'q9'],
     ['Mentore', 'mentor'], ['Primo sguardo', 'q14'], ['Sotto stress', 'q15'], ['Relazioni', 'q16'], ['Genitori', 'q17'],
     ['Nome in onore di', 'ancestor'], ['Antenato', 'heritage'], ['Morte', 'q20'],
@@ -354,10 +359,11 @@ function viewSheet() {
     </section>
 
     ${heritage ? `<section><h3>Eredità</h3><p><b>${esc(heritage.name)}.</b> ${esc(heritage.text)}</p></section>` : ''}
-    ${texts.length ? `<section><h3>Storia e personalità</h3><dl>${texts.map(([l, k]) => `<dt>${l}</dt><dd>${esc(ch.texts[k])}</dd>`).join('')}</dl></section>` : ''}
+    ${story.length ? `<section><h3>Storia e personalità</h3><dl>${story.map(([l, k]) => `<dt>${l}</dt><dd>${esc(ch.texts[k])}</dd>`).join('')}</dl></section>` : ''}
   </article>
   ${texts.count() ? '' : '<p class="warn noprint">I PDF non includono le descrizioni dei poteri: importa <b>testi-manuale.json</b> dalla schermata Elenco.</p>'}
   <div class="actions noprint">
+    ${btn('dice-open', '🎲 Tira i dadi', `data-val="${esc(ch.id)}"`)}
     ${btn('pdf:illustrata', 'PDF illustrato', 'class="primary"')}
     ${btn('pdf:stampa', 'PDF da stampa')}
     ${btn('export', 'Esporta JSON')}
@@ -371,8 +377,9 @@ function render({ keepScroll = true } = {}) {
   const y = window.scrollY;
   const nav = $app.querySelector('.steps');
   const navX = nav?.scrollLeft || 0;
-  $app.innerHTML = { home: viewHome, wizard: viewWizard, sheet: viewSheet }[state.view]();
+  $app.innerHTML = { home: viewHome, wizard: viewWizard, sheet: viewSheet, dice: roller.view }[state.view]();
   $app.dataset.view = state.view;
+  if (state.view === 'dice') roller.animate($app);
   const newNav = $app.querySelector('.steps');
   if (newNav) {
     newNav.scrollLeft = navX;
@@ -502,6 +509,9 @@ const actions = {
   rollsub: (_, ch) => { resetHeritageDetails(ch.heritage); ch.heritage.sub = d10(); },
   mode10: (v, ch) => { Object.assign(ch.heritage, { mode10: v, item: '', down: '', up: '' }); },
   pdf: (_, ch, style) => printSheet(ch, style),
+  'dice-open': (v) => { roller.openFor(v); state.view = 'dice'; render({ keepScroll: false }); },
+  'dice-close': () => { const id = roller.back(); if (id && (state.ch = store.get(id))) go('sheet'); else go('home'); },
+  dice: (v, _, arg) => { roller.act(arg, v); render(); },
   export: (_, ch) => download(`${displayName(ch).replace(/\s+/g, '-')}.json`, [ch]),
   'export-one': (v) => { const c = store.get(v); if (c) actions.export(null, c); },
   'export-all': () => download('samurai-l5r.json', store.all()),
@@ -513,7 +523,7 @@ const actions = {
 };
 
 // Azioni che cambiano vista o non toccano il personaggio: si gestiscono da sole.
-const SELF_RENDERING = new Set(['new-guided', 'new-random', 'open', 'home', 'sheet', 'edit', 'fix', 'goto', 'prev', 'next', 'duplicate', 'delete', 'pdf', 'export', 'export-one', 'export-all']);
+const SELF_RENDERING = new Set(['new-guided', 'new-random', 'open', 'home', 'sheet', 'edit', 'fix', 'goto', 'prev', 'next', 'duplicate', 'delete', 'pdf', 'export', 'export-one', 'export-all', 'dice', 'dice-open', 'dice-close']);
 
 $app.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-act]');
@@ -557,6 +567,7 @@ $app.addEventListener('change', async (ev) => {
   if (!bind) return;
   const value = el.type === 'checkbox' ? el.checked : el.value;
   if (bind.startsWith('opts.')) { setPath(state, bind, value); return; }
+  if (bind.startsWith('dice.')) { roller.set(bind.slice(5), value); render(); return; }
   if (bind === 'ui.allSchools') { state.allSchools = value; render(); return; }
   if (bind === 'ui.freeHeritage') {
     if (value) { state.ch.heritage.rolls = [Number(value)]; state.ch.heritage.pick = 0; resetHeritageDetails(state.ch.heritage); }

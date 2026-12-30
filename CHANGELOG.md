@@ -1,5 +1,12 @@
 # Modifiche
 
+## 1.1.0 — 30 dicembre 2026
+
+- Tiro dei dadi con dadi 3D: approcci e abilità del personaggio o tiro libero.
+- Tira e Tieni, successi esplosivi, ritiri, punto Vuoto, assistenza e condizione Compromesso.
+- Invito a installare l’app all’apertura.
+- Corretto: nella 1.0.0 la scheda del personaggio non si apriva.
+
 ## 1.0.0 — 30 dicembre 2026
 
 Prima versione pubblica.

@@ -145,3 +145,36 @@ test('descrizioni dei poteri: import e abbinamento alla scheda', async () => {
     assert.deepEqual(missing, []);
   }
 });
+
+test('dadi: facce, mano, limite, ritiri ed esplosioni', async () => {
+  const d = await import('../app/js/dice.js');
+  const count = (type, s) => d.FACES[type].filter((f) => f.includes(s)).length;
+  assert.deepEqual(['S', 'E', 'O', 'T'].map((s) => count('ring', s)), [2, 1, 2, 3]);
+  assert.deepEqual(['S', 'E', 'O', 'T'].map((s) => count('skill', s)), [5, 2, 4, 3]);
+  assert.deepEqual(d.pool({ ring: 2, skill: 1, voidPoint: true, skilled: 1, unskilled: 1 }), { ring: 4, skill: 2, keep: 5 });
+  for (const group of Object.values(d.APPROACHES)) assert.equal(group.length, 5);
+
+  const max = () => 0.999; // ring: ET, skill: E
+  const roll = d.start({ ring: 2, skill: 2 }, max);
+  assert.equal(d.canConfirm(roll), false);
+  for (const die of roll.dice) d.toggle(roll, die.id);
+  assert.equal(roll.dice.filter((x) => x.kept).length, 2, 'non oltre il limite');
+  d.confirm(roll, () => 0); // due dadi bonus, vuoti
+  assert.equal(roll.phase, 'explode');
+  assert.equal(roll.dice.length, 6);
+  for (const die of d.open(roll)) d.toggle(roll, die.id);
+  d.confirm(roll);
+  assert.equal(roll.phase, 'done');
+  assert.deepEqual(d.totals(roll), { successes: 2, opportunities: 0, strife: 2 });
+
+  const again = d.start({ ring: 1 }, () => 0);
+  d.toggle(again, again.dice[0].id);
+  d.reroll(again, () => 0.7);
+  assert.equal(d.symbols(again.dice[0]), 'S');
+  assert.equal(again.dice[0].kept, false);
+
+  const stressed = d.start({ ring: 1, compromised: true }, max);
+  d.toggle(stressed, stressed.dice[0].id);
+  assert.equal(stressed.dice[0].kept, false);
+  assert.equal(d.canConfirm(stressed), true);
+});
