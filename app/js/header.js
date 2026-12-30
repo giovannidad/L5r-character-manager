@@ -49,6 +49,7 @@ export function headerHtml({ view, title, id, canBack, canForward, hasCharacters
         ${item('new-guided', 'Nuovo personaggio')}
         ${item('powers-open', 'Schede dei poteri', owner)}
         <hr>
+        ${item('news', 'Novità')}
         ${link('guida.html', 'Guida')}
         ${link(REPO, 'Codice su GitHub')}
         ${link(SITE, 'giovannidaddabbo.com')}

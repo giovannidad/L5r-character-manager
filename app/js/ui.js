@@ -7,6 +7,7 @@ import { PROMPTS } from './flavor.js';
 import * as store from './store.js';
 import { logoSvg } from './logo.js';
 import { runSplash } from './splash.js';
+import { announceUpdate, showChanges } from './whats-new.js';
 import { printSheet, buildPrint } from './print.js';
 import { VERSION } from './version.js';
 import * as texts from './texts.js';
@@ -551,6 +552,7 @@ const actions = {
     const style = await choosePdfStyle('Quale scheda vuoi stampare?');
     if (style) await printSheet(ch, style);
   },
+  news: () => showChanges(),
   back: () => history.back(),
   forward: () => history.forward(),
   'powers-open': (v) => { cards.openFor(v); go('powers'); },
@@ -568,7 +570,7 @@ const actions = {
 };
 
 // Azioni che cambiano vista o non toccano il personaggio: si gestiscono da sole.
-const SELF_RENDERING = new Set(['new-guided', 'new-random', 'open', 'home', 'sheet', 'edit', 'fix', 'goto', 'prev', 'next', 'duplicate', 'delete', 'pdf', 'print', 'export', 'export-one', 'export-all', 'dice', 'dice-open', 'powers', 'powers-open', 'back', 'forward']);
+const SELF_RENDERING = new Set(['new-guided', 'new-random', 'open', 'home', 'sheet', 'edit', 'fix', 'goto', 'prev', 'next', 'duplicate', 'delete', 'pdf', 'print', 'export', 'export-one', 'export-all', 'dice', 'dice-open', 'powers', 'powers-open', 'back', 'forward', 'news']);
 
 function onClick(ev) {
   const el = ev.target.closest('[data-act]');
@@ -660,4 +662,4 @@ window.addEventListener('beforeprint', () => {
   if (state.view === 'sheet' && !document.getElementById('print')?.innerHTML) buildPrint(state.ch, 'stampa');
 });
 window.addEventListener('afterprint', () => { const p = document.getElementById('print'); if (p) p.innerHTML = ''; });
-runSplash();
+runSplash().then(announceUpdate);

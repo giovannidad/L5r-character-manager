@@ -4,9 +4,21 @@ import hashlib, json, pathlib, re
 
 app = pathlib.Path(__file__).resolve().parent.parent / 'app'
 GENERATED = {'sw.js', 'js/version.js'}
+
+# Le novità mostrate nell'app vengono dal registro delle modifiche.
+changes = []
+for line in (app.parent / 'CHANGELOG.md').read_text().splitlines():
+    if heading := re.match(r'## (\d+\.\d+\.\d+) — (.+)', line):
+        changes.append({'version': heading[1], 'date': heading[2].strip(), 'items': []})
+    elif changes and line.startswith('- '):
+        changes[-1]['items'].append(line[2:].replace('**', '').replace('`', ''))
+(app / 'js/changes.js').write_text('// Generato da tools/release.py a partire da CHANGELOG.md\nexport const CHANGES = '
+                                   + json.dumps(changes, ensure_ascii=False, indent=1) + ';\n')
 files = sorted(p.relative_to(app).as_posix() for p in app.rglob('*')
                if p.is_file() and not p.name.startswith('.') and p.relative_to(app).as_posix() not in GENERATED)
 release = json.loads((app.parent / 'package.json').read_text())['version']
+if changes[0]['version'] != release:
+    raise SystemExit(f'CHANGELOG.md: manca la voce della versione {release}')
 digest = hashlib.sha256(release.encode())
 for name in files:
     digest.update(name.encode() + b'\0' + (app / name).read_bytes() + b'\0')

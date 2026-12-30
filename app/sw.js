@@ -1,6 +1,6 @@
 // Offline: l'app parte dalla cache. Un nuovo VERSION installa la versione nuova (vedi splash.js).
 // VERSION e ASSETS sono generati da tools/release.py
-const VERSION = '2287ef47';
+const VERSION = '976c4c2a';
 const ASSETS = [
   './',
   'fonts/NOTICE.txt',
@@ -19,6 +19,7 @@ const ASSETS = [
   'icons/icon-512.png',
   'icons/logo.svg',
   'index.html',
+  'js/changes.js',
   'js/data-lists.js',
   'js/data.js',
   'js/dice-gl.js',
@@ -41,6 +42,7 @@ const ASSETS = [
   'js/texts.js',
   'js/ui.js',
   'js/util.js',
+  'js/whats-new.js',
   'manifest.webmanifest',
   'print.css',
   'styles.css',

@@ -178,3 +178,14 @@ test('dadi: facce, mano, limite, ritiri ed esplosioni', async () => {
   assert.equal(stressed.dice[0].kept, false);
   assert.equal(d.canConfirm(stressed), true);
 });
+
+test('novità: solo le versioni non ancora viste, nulla alla prima installazione', async () => {
+  const { unseen } = await import('../app/js/whats-new.js');
+  const changes = ['1.10.0', '1.9.0', '1.2.0'].map((version) => ({ version, date: '', items: [] }));
+  const versions = (seen, returning) => unseen(seen, returning, changes).map((c) => c.version);
+  assert.deepEqual(versions('1.9.0', true), ['1.10.0']);
+  assert.deepEqual(versions('1.2.0', true), ['1.10.0', '1.9.0']);
+  assert.deepEqual(versions('1.10.0', true), []);
+  assert.deepEqual(versions(null, true), ['1.10.0']);
+  assert.deepEqual(versions(null, false), []);
+});

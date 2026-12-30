@@ -1,5 +1,9 @@
 # Modifiche
 
+## 1.7.0 — 30 dicembre 2026
+
+- Dopo ogni aggiornamento l’app mostra cosa è cambiato. Le novità si rivedono dal menu ⋮.
+
 ## 1.6.1 — 30 dicembre 2026
 
 - Lancio dei dadi più naturale: più lento, con meno giri e un solo rimbalzo.
