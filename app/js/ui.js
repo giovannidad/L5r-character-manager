@@ -1,7 +1,7 @@
 import { RINGS, SKILLS, SKILL_GROUPS, CLANS, FAMILIES, SCHOOLS, Q4, Q8_SKILLS, HERITAGE, HERITAGE_ITEM_TYPES, tableLookup } from './data.js';
-import { TRAITS, TECHNIQUES } from './data-lists.js';
+import { TRAITS } from './data-lists.js';
 import { WEAPONS, ARMOR, ITEM_QUALITIES } from './gear.js';
-import { compute, newCharacter, getSchool, getFamily, getHeritage, getTrait, stolenTechniques, tattooOptions, itemsUpTo, weaponsUpTo, outfitEntry, CAP } from './engine.js';
+import { compute, newCharacter, getSchool, getFamily, getHeritage, getTrait, stolenTechniques, tattooOptions, itemsUpTo, weaponsUpTo, CAP } from './engine.js';
 import { FILLERS, fillMissing, resolveRedirects, traitNote } from './random.js';
 import { PROMPTS } from './flavor.js';
 import * as store from './store.js';

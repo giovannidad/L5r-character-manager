@@ -1,5 +1,9 @@
 # Modifiche
 
+## 1.10.1 — 31 dicembre 2026
+
+- Piccola pulizia interna del codice.
+
 ## 1.10.0 — 31 dicembre 2026
 
 - Il dettaglio mostra un breve promemoria delle regole anche senza il file dei testi: per tutte le tecniche, i vantaggi e gli svantaggi.

@@ -1,6 +1,13 @@
 // Generato da tools/release.py a partire da CHANGELOG.md
 export const CHANGES = [
  {
+  "version": "1.10.1",
+  "date": "31 dicembre 2026",
+  "items": [
+   "Piccola pulizia interna del codice."
+  ]
+ },
+ {
   "version": "1.10.0",
   "date": "31 dicembre 2026",
   "items": [
