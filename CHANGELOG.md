@@ -1,5 +1,9 @@
 # Modifiche
 
+## 1.9.0 — 31 dicembre 2026
+
+- Tocca una tecnica, un vantaggio o uno svantaggio per leggerne il dettaglio: dalla scheda e durante la creazione guidata. La descrizione completa compare se hai importato i testi del manuale.
+
 ## 1.8.0 — 30 dicembre 2026
 
 - Ritratto del personaggio: si sceglie dalla scheda e resta sul dispositivo.

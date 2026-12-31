@@ -58,7 +58,7 @@ const abilityText = (m) => (m.school ? `<p><b>${esc(m.school.ability[0])}.</b> $
   <p class="small">Tecniche accessibili: ${m.school.types.join(', ')}${m.ch.bonusSkill ? ` · Abilità bonus: ${esc(m.ch.bonusSkill)}` : ''}${m.school.tattoo && m.ch.tattooDesign ? ` · Tatuaggio: ${esc(m.ch.tattooDesign)} (${esc(m.ch.tattooKiho)})` : ''}</p>` : '');
 
 // ---------- schede dei poteri ----------
-const paraHtml = (p) => {
+export const paraHtml = (p) => {
   if (p.startsWith('## ')) return `<h5>${esc(p.slice(3))}</h5>`;
   const label = p.match(/^(Attivazione|Effetti|Tipologie|Potenziamento[^:]*|(?:Aria|Terra|Fuoco|Acqua|Vuoto)[^:]{0,60}):/);
   return `<p>${label ? `<b>${esc(label[0])}</b>${esc(p.slice(label[0].length))}` : esc(p)}</p>`;

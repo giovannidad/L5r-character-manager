@@ -42,6 +42,7 @@ test('elenco, personaggio casuale, scheda e dadi si aprono', () => {
   assert.equal(app.dataset.view, 'sheet');
   for (const text of ['Abilità', 'Salva PDF', 'Storia e personalità']) assert.match(app.innerHTML, new RegExp(text));
   const [{ id }] = JSON.parse(memory.get('l5r.characters'));
+  assert.match(app.innerHTML, /class="row-detail" data-act="detail"/);
   click('dice-open', id);
   assert.equal(app.dataset.view, 'dice');
   assert.match(app.innerHTML, /class="approaches"/);

@@ -20,6 +20,7 @@ import { suggestKanji } from './kanji.js';
 import { importSymbols, isSymbolFile } from './symbols.js';
 import { headerHtml } from './header.js';
 import * as cards from './powers-view.js';
+import { showDetail } from './detail.js';
 import { esc, displayName } from './util.js';
 
 const $app = document.getElementById('app');
@@ -144,7 +145,7 @@ function traitPicker(field, kinds, current) {
   const list = TRAITS.filter((t) => kinds.includes(t.kind) && `${t.name} ${t.ring} ${t.types}`.toLowerCase().includes(q));
   const sel = getTrait(current);
   return `
-    ${sel ? `<div class="chosen"><strong>${esc(sel.name)}</strong> <span class="meta">${sel.ring} · ${esc(sel.types)} · manuale p. ${sel.page}</span>
+    ${sel ? `<div class="chosen"><strong>${esc(sel.name)}</strong> <span class="meta">${sel.ring} · ${esc(sel.types)} · manuale p. ${sel.page}</span> ${detailBtn(sel.name, 'Dettaglio', 'link')}
       ${sel.name.includes('[') || sel.kind === 'ansieta' || sel.kind === 'passione' ? `<label class="field">Dettaglio (facoltativo)<input data-bind="notes.${esc(sel.name)}" value="${esc(state.ch.notes[sel.name] || '')}" placeholder="Chi, cosa, quale gruppo…"></label>` : ''}</div>` : ''}
     <input type="search" data-search placeholder="Cerca per nome, anello o tipologia" value="${esc(state.search)}">
     <div class="grid compact">${list.map((t) => card({ act: `trait:${field}`, val: t.name, on: current === t.name, title: t.name, meta: `${t.ring} · ${esc(t.types)} · p. ${t.page}`, disabled: current !== t.name && used.includes(t.name) })).join('') || '<p class="muted">Nessun risultato.</p>'}</div>`;
@@ -177,7 +178,8 @@ const STEP_VIEWS = {
     school.tech.forEach((g, gi) => {
       const fixed = g.pick === g.from.length;
       const have = ch.tech[gi] || [];
-      html += `<p class="label">${g.category}${fixed ? '' : ` — scegline ${g.pick}`}</p><div class="chips">${g.from.map((n) => (fixed ? `<span class="chip fixed">${esc(n)}</span>` : chip(`tech:${gi}`, n, n, have.includes(n)))).join('')}</div>`;
+      html += `<p class="label">${g.category}${fixed ? '' : ` — scegline ${g.pick}`}</p><div class="chips">${g.from.map((n) => (fixed ? detailBtn(n, `${esc(n)} ⓘ`, 'chip fixed') : chip(`tech:${gi}`, n, n, have.includes(n)))).join('')}</div>`;
+      if (!fixed && have.length) html += `<p class="meta">Dettaglio: ${have.map((n) => detailBtn(n, esc(n), 'link')).join(' · ')}</p>`;
     });
     if (school.tattoo) {
       html += `<h3>Primo tatuaggio mistico</h3><div class="row">
@@ -310,6 +312,10 @@ function viewWizard() {
 }
 
 // ---------- scheda ----------
+const detailBtn = (name, label, cls) => `<button type="button" class="${cls}" data-act="detail" data-val="${esc(name)}">${label}</button>`;
+// meta è già HTML: chi chiama ne protegge le parti libere.
+const detailRow = (name, meta) => `<li>${detailBtn(name, `<b>${esc(name)}</b><span class="meta">${meta}</span>`, 'row-detail')}</li>`;
+
 function viewSheet() {
   const ch = state.ch;
   const r = compute(ch);
@@ -351,9 +357,9 @@ function viewSheet() {
     ${school ? `<section><h3>Capacità di scuola</h3><p><b>${esc(school.ability[0])}.</b> ${esc(school.ability[1])} <span class="meta">p. ${school.page}</span></p>
       <p class="meta">Tecniche accessibili: ${school.types.join(', ')}${ch.bonusSkill ? ` · Abilità bonus: ${esc(ch.bonusSkill)}` : ''}${ch.tattooDesign && school.tattoo ? ` · Tatuaggio: ${esc(ch.tattooDesign)} (${esc(ch.tattooKiho)})` : ''}</p></section>` : ''}
 
-    <section><h3>Tecniche</h3><ul class="list">${r.techniques.map((t) => `<li><b>${esc(t.name)}</b><span class="meta">${t.category}${t.rank ? ` · grado ${t.rank}` : ''}${t.page ? ` · p. ${t.page}` : ''} · ${t.source}</span></li>`).join('')}</ul></section>
+    <section><h3>Tecniche</h3><ul class="list">${r.techniques.map((t) => detailRow(t.name, `${t.category}${t.rank ? ` · grado ${t.rank}` : ''}${t.page ? ` · p. ${t.page}` : ''} · ${t.source}`)).join('')}</ul></section>
 
-    <section><h3>Vantaggi e svantaggi</h3><ul class="list">${r.traits.map((t) => `<li><b>${esc(t.name)}</b><span class="meta">${({ distinzione: 'Distinzione', passione: 'Passione', avversita: 'Avversità', ansieta: 'Ansietà' })[t.kind]} · ${t.ring} · ${esc(t.types)} · p. ${t.page}${t.note ? ` — ${esc(t.note)}` : ''}</span></li>`).join('')}</ul></section>
+    <section><h3>Vantaggi e svantaggi</h3><ul class="list">${r.traits.map((t) => detailRow(t.name, `${({ distinzione: 'Distinzione', passione: 'Passione', avversita: 'Avversità', ansieta: 'Ansietà' })[t.kind]} · ${t.ring} · ${esc(t.types)} · p. ${t.page}${t.note ? ` — ${esc(t.note)}` : ''}`)).join('')}</ul></section>
 
     <section><h3>Equipaggiamento</h3>
       ${weapons.length ? `<div class="scroll"><table><thead><tr><th>Arma</th><th>Abilità</th><th>Raggio</th><th>Danni</th><th>Letalità</th><th>Impugnatura</th><th>Qualità</th></tr></thead><tbody>${weapons.map((w) => `<tr><td>${w.name}</td><td>${w.skill}</td><td>${w.range}</td><td>${w.dmg}</td><td>${w.dls}</td><td>${w.grip}</td><td>${w.qualities}</td></tr>`).join('')}</tbody></table></div>` : ''}
@@ -435,6 +441,7 @@ function go(view, step = state.step) {
 }
 
 function restore(saved) {
+  document.getElementById('detail')?.remove();
   if (!saved) return;
   at = saved.n;
   const ch = saved.id && store.get(saved.id);
@@ -512,6 +519,7 @@ function download(name, data) {
 }
 
 const actions = {
+  detail: (name, ch) => showDetail((ch && texts.powers(compute(ch), null).find((p) => p.name === name)) || texts.byName(name) || { name, meta: '', paras: null }),
   'new-guided': () => { state.ch = newCharacter(); state.allSchools = false; save(); go('wizard', 0); },
   'new-random': () => {
     const ch = newCharacter();
@@ -583,7 +591,7 @@ const actions = {
 };
 
 // Azioni che cambiano vista o non toccano il personaggio: si gestiscono da sole.
-const SELF_RENDERING = new Set(['new-guided', 'new-random', 'open', 'home', 'sheet', 'edit', 'fix', 'goto', 'prev', 'next', 'duplicate', 'delete', 'pdf', 'print', 'export', 'export-one', 'export-all', 'dice', 'dice-open', 'powers', 'powers-open', 'back', 'forward', 'news']);
+const SELF_RENDERING = new Set(['detail', 'new-guided', 'new-random', 'open', 'home', 'sheet', 'edit', 'fix', 'goto', 'prev', 'next', 'duplicate', 'delete', 'pdf', 'print', 'export', 'export-one', 'export-all', 'dice', 'dice-open', 'powers', 'powers-open', 'back', 'forward', 'news']);
 
 function onClick(ev) {
   const el = ev.target.closest('[data-act]');

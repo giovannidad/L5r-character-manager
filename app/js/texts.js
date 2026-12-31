@@ -51,6 +51,9 @@ export function catalog() {
   return full;
 }
 
+/** Tecnica o tratto per nome (le capacità di scuola hanno già il testo nella scheda). */
+export const byName = (name) => catalog().find((p) => p.name === name && !p.key.startsWith('s:'));
+
 /** Poteri di un personaggio. */
 export function powers(r, sch) {
   return [

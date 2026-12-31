@@ -1,2 +1,2 @@
 // Generato da tools/release.py
-export const VERSION = '1.8.0 (aaa5e8ea)';
+export const VERSION = '1.9.0 (9cbaced8)';

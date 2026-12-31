@@ -1,6 +1,13 @@
 // Generato da tools/release.py a partire da CHANGELOG.md
 export const CHANGES = [
  {
+  "version": "1.9.0",
+  "date": "31 dicembre 2026",
+  "items": [
+   "Tocca una tecnica, un vantaggio o uno svantaggio per leggerne il dettaglio: dalla scheda e durante la creazione guidata. La descrizione completa compare se hai importato i testi del manuale."
+  ]
+ },
+ {
   "version": "1.8.0",
   "date": "30 dicembre 2026",
   "items": [
