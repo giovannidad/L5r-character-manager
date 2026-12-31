@@ -1,6 +1,13 @@
 // Generato da tools/release.py a partire da CHANGELOG.md
 export const CHANGES = [
  {
+  "version": "1.10.0",
+  "date": "31 dicembre 2026",
+  "items": [
+   "Il dettaglio mostra un breve promemoria delle regole anche senza il file dei testi: per tutte le tecniche, i vantaggi e gli svantaggi."
+  ]
+ },
+ {
   "version": "1.9.0",
   "date": "31 dicembre 2026",
   "items": [

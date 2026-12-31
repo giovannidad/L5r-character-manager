@@ -1,5 +1,9 @@
 # Modifiche
 
+## 1.10.0 — 31 dicembre 2026
+
+- Il dettaglio mostra un breve promemoria delle regole anche senza il file dei testi: per tutte le tecniche, i vantaggi e gli svantaggi.
+
 ## 1.9.0 — 31 dicembre 2026
 
 - Tocca una tecnica, un vantaggio o uno svantaggio per leggerne il dettaglio: dalla scheda e durante la creazione guidata. La descrizione completa compare se hai importato i testi del manuale.

@@ -70,6 +70,12 @@ test('elenco, personaggio casuale, scheda e dadi si aprono', () => {
   assert.equal(app.dataset.view, 'home');
 });
 
+test('promemoria: ci sono per tutte le tecniche e tutti i tratti', async () => {
+  const { summaryOf } = await import('../app/js/summaries.js');
+  const { TECHNIQUES, TRAITS } = await import('../app/js/data-lists.js');
+  assert.deepEqual([...TECHNIQUES, ...TRAITS].filter((p) => !summaryOf(p)).map((p) => p.name), []);
+});
+
 test('barra: titolo, indietro e avanti seguono la cronologia', () => {
   click('new-guided');
   assert.match(bar.innerHTML, /Passo 1\/20/);

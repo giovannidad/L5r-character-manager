@@ -37,7 +37,7 @@ const get = (key) => all()[key] || null;
 const item = (key, group, name, meta) => ({ key, group, name, meta, paras: get(key) });
 const school = (s) => item(`s:${norm(s.ability[0])}`, 'Capacità di scuola', s.ability[0], `Capacità di scuola · ${s.name} · p. ${s.page}`);
 const technique = (name, category, rank, page) => item(`k:${norm(name)}`, category, name, [category, rank && `grado ${rank}`, page && `p. ${page}`].filter(Boolean).join(' · '));
-const trait = (kind, name, ring, page) => ({ ...item(`t:${norm(name)}:${page}`, PLURAL[kind], name, `${KIND[kind]} · ${ring} · p. ${page}`), ring });
+const trait = (kind, name, ring, page) => ({ kind, ...item(`t:${norm(name)}:${page}`, PLURAL[kind], name, `${KIND[kind]} · ${ring} · p. ${page}`), ring });
 
 let full = null; // costruito una volta, rifatto quando si importano i testi
 
