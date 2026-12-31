@@ -82,6 +82,26 @@ test('schede dei poteri: senza testi importati usano i promemoria', async () => 
   assert.deepEqual(catalog().map(withText).filter((p) => !p.paras?.length).map((p) => p.name), []);
 });
 
+test('novità: una voce pulita per ogni versione', async () => {
+  const { CHANGES } = await import('../app/js/changes.js');
+  for (const c of CHANGES) {
+    assert.match(c.date, /^\d{1,2} \p{L}+ \d{4}$/u, `data di ${c.version}`);
+    assert.ok(c.items.length, `${c.version} senza voci`);
+  }
+});
+
+test('personaggi d’esempio: uno per clan, completi e aggiunti una volta sola', async () => {
+  const { DEFAULTS } = await import('../app/js/defaults.js');
+  const { compute } = await import('../app/js/engine.js');
+  const store = await import('../app/js/store.js');
+  assert.equal(new Set(DEFAULTS.map((c) => c.clan)).size, 7);
+  for (const c of DEFAULTS) assert.deepEqual(compute(c).issues, [], c.name);
+  assert.ok(store.get('predef_unicorno'));
+  store.remove('predef_unicorno');
+  store.seedDefaults();
+  assert.equal(store.get('predef_unicorno'), null, 'un esempio cancellato non torna');
+});
+
 test('barra: titolo, indietro e avanti seguono la cronologia', () => {
   click('new-guided');
   assert.match(bar.innerHTML, /Passo 1\/20/);

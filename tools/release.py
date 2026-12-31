@@ -7,7 +7,10 @@ GENERATED = {'sw.js', 'js/version.js'}
 
 # Le novità mostrate nell'app vengono dal registro delle modifiche.
 changes = []
-for line in (app.parent / 'CHANGELOG.md').read_text().splitlines():
+log = (app.parent / 'CHANGELOG.md').read_text()
+if '\\n' in log:
+    raise SystemExit('CHANGELOG.md: c’è un "\\n" scritto per esteso al posto di un a capo')
+for line in log.splitlines():
     if heading := re.match(r'## (\d+\.\d+\.\d+) — (.+)', line):
         changes.append({'version': heading[1], 'date': heading[2].strip(), 'items': []})
     elif changes and line.startswith('- '):

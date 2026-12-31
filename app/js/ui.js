@@ -680,6 +680,7 @@ $app.addEventListener('change', async (ev) => {
 });
 
 // ---------- avvio ----------
+store.seedDefaults();
 const [, view, id] = location.hash.match(/^#(wizard|sheet|dice|powers)(?:\/(\w+))?$/) || [];
 if (view === 'dice' || view === 'powers') state.view = view;
 else if (view && (state.ch = store.get(id))) {

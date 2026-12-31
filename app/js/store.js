@@ -1,8 +1,10 @@
 // Persistenza locale dei personaggi (localStorage).
 import { newCharacter } from './engine.js';
+import { DEFAULTS } from './defaults.js';
 import { isPortrait } from './portrait.js';
 
 const KEY = 'l5r.characters';
+const SEEDED = 'l5r.predefiniti';
 let memory = []; // ripiego se lo storage non è disponibile
 
 export function all() {
@@ -17,6 +19,16 @@ export function all() {
 function write(list) {
   memory = list;
   try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch { return false; /* modalità privata o quota piena */ }
+}
+
+/** Alla prima occasione aggiunge i personaggi d'esempio, dopo quelli già presenti. */
+export function seedDefaults() {
+  try {
+    if (localStorage.getItem(SEEDED)) return;
+    const list = all();
+    const have = new Set(list.map((c) => c.id));
+    if (write([...list, ...structuredClone(DEFAULTS.filter((c) => !have.has(c.id)))])) localStorage.setItem(SEEDED, '1');
+  } catch { /* storage non disponibile */ }
 }
 
 export const get = (id) => all().find((c) => c.id === id) || null;

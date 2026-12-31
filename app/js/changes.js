@@ -1,8 +1,29 @@
 // Generato da tools/release.py a partire da CHANGELOG.md
 export const CHANGES = [
  {
+  "version": "1.12.0",
+  "date": "31 dicembre 2026",
+  "items": [
+   "Sette personaggi d’esempio, uno per clan, pronti da aprire, modificare o cancellare."
+  ]
+ },
+ {
+  "version": "1.11.1",
+  "date": "31 dicembre 2026",
+  "items": [
+   "Corretto il testo di questa finestra: le novità delle versioni 1.11.0 e 1.10.1 ora si leggono separate."
+  ]
+ },
+ {
   "version": "1.11.0",
-  "date": "31 dicembre 2026\\n\\n- Le schede dei poteri, in tutte le versioni del PDF, riportano il promemoria delle regole quando i testi completi non sono importati; le capacità di scuola riportano la loro descrizione.\\n\\n## 1.10.1 — 31 dicembre 2026",
+  "date": "31 dicembre 2026",
+  "items": [
+   "Le schede dei poteri, in tutte le versioni del PDF, riportano il promemoria delle regole quando i testi completi non sono importati; le capacità di scuola riportano la loro descrizione."
+  ]
+ },
+ {
+  "version": "1.10.1",
+  "date": "31 dicembre 2026",
   "items": [
    "Piccola pulizia interna del codice."
   ]

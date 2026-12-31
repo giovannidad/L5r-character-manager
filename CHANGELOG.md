@@ -1,6 +1,18 @@
 # Modifiche
 
-## 1.11.0 — 31 dicembre 2026\n\n- Le schede dei poteri, in tutte le versioni del PDF, riportano il promemoria delle regole quando i testi completi non sono importati; le capacità di scuola riportano la loro descrizione.\n\n## 1.10.1 — 31 dicembre 2026
+## 1.12.0 — 31 dicembre 2026
+
+- Sette personaggi d’esempio, uno per clan, pronti da aprire, modificare o cancellare.
+
+## 1.11.1 — 31 dicembre 2026
+
+- Corretto il testo di questa finestra: le novità delle versioni 1.11.0 e 1.10.1 ora si leggono separate.
+
+## 1.11.0 — 31 dicembre 2026
+
+- Le schede dei poteri, in tutte le versioni del PDF, riportano il promemoria delle regole quando i testi completi non sono importati; le capacità di scuola riportano la loro descrizione.
+
+## 1.10.1 — 31 dicembre 2026
 
 - Piccola pulizia interna del codice.
 
