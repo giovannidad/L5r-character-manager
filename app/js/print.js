@@ -5,6 +5,7 @@ import { compute, getSchool, getHeritage } from './engine.js';
 import { logoSvg } from './logo.js';
 import { booklet } from './booklet.js';
 import { powers } from './texts.js';
+import { withText } from './summaries.js';
 import { esc, displayName } from './util.js';
 
 const KIND = { distinzione: 'Distinzione', passione: 'Passione', avversita: 'Avversità', ansieta: 'Ansietà' };
@@ -26,7 +27,7 @@ function model(ch) {
     weapons: WEAPONS.filter((w) => has(w.name)),
     armors: ARMOR.filter((a) => has(a.name)),
     items: [...counts].map(([x, n]) => (n > 1 ? `${x} ×${n}` : x)),
-    powers: powers(r, school).filter((p) => p.paras),
+    powers: powers(r, school).map(withText).filter((p) => p.paras),
     story: STORY.filter(([, k]) => ch.texts[k]).map(([l, k]) => [l, ch.texts[k]]),
   };
 }
@@ -273,9 +274,9 @@ export async function printSheet(ch, style) {
 /** Solo le schede dei poteri scelti. */
 export async function buildPowers(list, style, name) {
   const root = await prepare(style);
-  const m = { name, powers: list, subtitle: `${list.length} schede` };
+  const m = { name, powers: list.map(withText), subtitle: `${list.length} schede` };
   root.innerHTML = style === 'illustrata' ? ''
-    : `<article class="eco"><section class="eco-powers only"><h3>Schede dei poteri — ${esc(name)}</h3><div>${list.map(card).join('')}</div></section></article>`;
+    : `<article class="eco"><section class="eco-powers only"><h3>Schede dei poteri — ${esc(name)}</h3><div>${m.powers.map(card).join('')}</div></section></article>`;
   await fontsReady();
   if (style === 'illustrata') paginatePowers(root, m);
 }

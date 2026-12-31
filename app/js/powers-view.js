@@ -47,7 +47,7 @@ export function view() {
     <label class="field">Categoria
       <select data-bind="powers.group">${opt('', state.who ? 'I poteri del personaggio' : 'Tutte', state.group)}${GROUPS.map((g) => opt(g, g, state.group)).join('')}</select></label>
     <input type="search" data-powers-search placeholder="Cerca per nome" value="${esc(state.search)}" aria-label="Cerca un potere">
-    <p class="meta">${count() ? 'Descrizioni complete caricate su questo dispositivo.' : 'Senza descrizioni caricate le schede riportano nome, categoria e pagina del manuale.'}
+    <p class="meta">${count() ? 'Descrizioni complete caricate su questo dispositivo.' : 'Le schede riportano un breve promemoria delle regole; importando i testi avrai le descrizioni complete.'}
       <label class="link">${count() ? 'Ricarica i testi' : 'Importa testi'}<input type="file" accept="application/json,.json" data-import hidden></label></p>
     <div class="actions">
       <button type="button" data-act="powers:all">Seleziona visibili</button>

@@ -1,6 +1,7 @@
 // Promemoria di gioco scritti per l'app, con parole proprie: non sono il testo del manuale.
 // Servono quando sul dispositivo non sono state importate le descrizioni complete.
 // Sigle: TN = difficoltà; "opp." = opportunità.
+import { SCHOOLS } from './data.js';
 
 // Tecniche di ogni grado.
 const TECHNIQUE = {
@@ -217,3 +218,14 @@ const EXTRA = {
 const UNCHECKED = new Set(['Alleato [nome]', 'Trauma da battaglia']);
 
 export const summaryOf = (p) => (TRAIT[p.kind] ? TRAIT[p.kind] + (EXTRA[p.name] || '') : TECHNIQUE[p.name] || null);
+
+/** Potere pronto per le schede: testo completo se importato, altrimenti il promemoria. */
+export function withText(p) {
+  if (p.paras) return p;
+  if (p.key.startsWith('s:')) {
+    const school = SCHOOLS.find((x) => x.ability[0] === p.name);
+    return school ? { ...p, paras: [school.ability[1]] } : p;
+  }
+  const brief = summaryOf(p);
+  return brief ? { ...p, paras: ['## In breve', brief] } : p;
+}

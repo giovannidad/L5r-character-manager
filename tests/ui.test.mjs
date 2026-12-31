@@ -76,6 +76,12 @@ test('promemoria: ci sono per tutte le tecniche e tutti i tratti', async () => {
   assert.deepEqual([...TECHNIQUES, ...TRAITS].filter((p) => !summaryOf(p)).map((p) => p.name), []);
 });
 
+test('schede dei poteri: senza testi importati usano i promemoria', async () => {
+  const { withText } = await import('../app/js/summaries.js');
+  const { catalog } = await import('../app/js/texts.js');
+  assert.deepEqual(catalog().map(withText).filter((p) => !p.paras?.length).map((p) => p.name), []);
+});
+
 test('barra: titolo, indietro e avanti seguono la cronologia', () => {
   click('new-guided');
   assert.match(bar.innerHTML, /Passo 1\/20/);

@@ -1,8 +1,8 @@
 // Generato da tools/release.py a partire da CHANGELOG.md
 export const CHANGES = [
  {
-  "version": "1.10.1",
-  "date": "31 dicembre 2026",
+  "version": "1.11.0",
+  "date": "31 dicembre 2026\\n\\n- Le schede dei poteri, in tutte le versioni del PDF, riportano il promemoria delle regole quando i testi completi non sono importati; le capacità di scuola riportano la loro descrizione.\\n\\n## 1.10.1 — 31 dicembre 2026",
   "items": [
    "Piccola pulizia interna del codice."
   ]

@@ -1,6 +1,6 @@
 # Modifiche
 
-## 1.10.1 — 31 dicembre 2026
+## 1.11.0 — 31 dicembre 2026\n\n- Le schede dei poteri, in tutte le versioni del PDF, riportano il promemoria delle regole quando i testi completi non sono importati; le capacità di scuola riportano la loro descrizione.\n\n## 1.10.1 — 31 dicembre 2026
 
 - Piccola pulizia interna del codice.
 
